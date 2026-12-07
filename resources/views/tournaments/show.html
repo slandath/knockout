@@ -1,0 +1,12 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head (print .Bracket.Tournament.Name " · Knockout")}}{{end}}
+
+{{define "content"}}
+<p class="crumb"><a href="/">Tournaments</a></p>
+<h1>{{.Bracket.Tournament.Name}}</h1>
+{{with .Bracket.Tournament.Description}}<p class="description">{{.}}</p>{{end}}
+<p><span class="status status-{{.Bracket.Status}}">{{.Bracket.StatusLabel}}</span>
+{{with .Bracket.Champion}}<span class="champion">Champion: {{.Name}}</span>{{end}}</p>
+{{template "tournaments.bracket" .Bracket}}
+{{end}}

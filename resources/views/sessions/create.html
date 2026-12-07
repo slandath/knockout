@@ -1,0 +1,9 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Admin sign in · Knockout"}}{{end}}
+
+{{define "content"}}
+<h1>Admin sign in</h1>
+<p>Knockout administration is limited to the tournament admin. Sign in with the linked GitHub account.</p>
+<p><a class="button" href="/auth/github/redirect">Continue with GitHub</a></p>
+{{end}}

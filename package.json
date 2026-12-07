@@ -1,0 +1,11 @@
+{
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "mkdir -p public/build && cp resources/css/app.css public/build/app.css",
+        "dev": "go run github.com/air-verse/air@v1.67.4"
+    },
+    "engines": {
+        "node": "^22.18.0"
+    }
+}

@@ -1,0 +1,20 @@
+<div class="bracket-scroll">
+<div class="bracket">
+{{range .Rounds}}
+<section class="round">
+<h2 class="round-header">{{.Round.DisplayName}}</h2>
+{{range .Matches}}
+<article class="match{{if .Entered}} match-decided{{else}} match-pending{{end}}">
+<h3 class="match-title">Match {{.Match.Position}}</h3>
+<ol class="slots">
+{{range .Slots}}
+<li class="slot slot-{{.State}}"><span class="slot-name">{{.EntrantName}}</span></li>
+{{end}}
+</ol>
+{{if .Entered}}<p class="result-line">Winner: {{.WinnerName}}{{with .Score}} · {{.}}{{end}}</p>{{end}}
+</article>
+{{end}}
+</section>
+{{end}}
+</div>
+</div>

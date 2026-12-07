@@ -1,0 +1,39 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Admin · Knockout"}}{{end}}
+
+{{define "content"}}
+<h1>Admin</h1>
+{{with .FormError}}<p class="form-error">{{.}}</p>{{end}}
+
+<h2>Tournaments</h2>
+{{if .Tournaments}}
+<ul class="tournament-list">
+{{range .Tournaments}}
+<li>
+<a href="{{route "admin.tournaments.show" "tournament" .Tournament.ID}}">{{.Tournament.Name}}</a>
+<span class="status status-{{.Status}}">{{.StatusLabel}}</span>
+<a class="quiet" href="{{route "tournaments.show" "tournament" .Tournament.ID}}">public view</a>
+</li>
+{{end}}
+</ul>
+{{else}}
+<p>No tournaments yet.</p>
+{{end}}
+
+<h2>New tournament</h2>
+<form method="POST" action="{{route "admin.tournaments.store"}}">
+{{csrfField}}
+<p><label>Tournament name<br><input name="name" value="{{old "name"}}" required maxlength="120"></label></p>
+<p><label>Description (optional)<br><input name="description" value="{{old "description"}}" maxlength="280"></label></p>
+<p><label>Entrants, one per line (count must be 2, 4, 8, 16, 32, 64, or 128)<br><textarea name="entrants" rows="8" required>{{old "entrants"}}</textarea></label></p>
+<p><button type="submit">Create tournament</button></p>
+</form>
+
+<h2>Demo tournament</h2>
+<p>Reset the sample 8-entrant tournament at any time.</p>
+<form method="POST" action="{{route "admin.demo.reset"}}">
+{{csrfField}}
+<p><button type="submit">Reset demo tournament</button></p>
+</form>
+{{end}}

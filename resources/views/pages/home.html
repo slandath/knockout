@@ -1,0 +1,20 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Tournaments · Knockout"}}{{end}}
+
+{{define "content"}}
+<h1>Tournaments</h1>
+{{if .Tournaments}}
+<ul class="tournament-list">
+{{range .Tournaments}}
+<li>
+<a href="{{route "tournaments.show" "tournament" .Tournament.ID}}">{{.Tournament.Name}}</a>
+<span class="status status-{{.Status}}">{{.StatusLabel}}</span>
+{{with .Champion}}<span class="champion">Champion: {{.Name}}</span>{{end}}
+</li>
+{{end}}
+</ul>
+{{else}}
+<p>No tournaments yet.</p>
+{{end}}
+{{end}}

@@ -1,0 +1,31 @@
+{{define "layout"}}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{block "head" .}}{{head "Knockout"}}{{end}}
+<link rel="stylesheet" href="/build/app.css">
+</head>
+<body>
+<header class="site-header">
+<nav class="site-nav">
+<a class="brand" href="/">Knockout</a>
+<span class="nav-links">
+{{if shared "isAdmin"}}
+<a href="/admin">Admin</a>
+<form method="POST" action="/logout" class="inline-form">{{csrfField}}<button type="submit" class="link-button">Sign out{{with shared "currentUserName"}} ({{.}}){{end}}</button></form>
+{{else}}
+<a href="/login">Admin sign in</a>
+{{end}}
+</span>
+</nav>
+</header>
+<main class="page">
+{{with session "status"}}<p class="flash">{{.}}</p>{{end}}
+{{block "content" .}}{{end}}
+</main>
+<footer class="site-footer">
+<p>Single-elimination tournament results.</p>
+</footer>
+</body>
+</html>{{end}}

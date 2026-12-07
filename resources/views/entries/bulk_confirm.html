@@ -1,0 +1,33 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Confirm bulk upload · Knockout"}}{{end}}
+
+{{define "content"}}
+<h1>Confirm bulk upload</h1>
+<p>This is a dry run. Nothing has been saved yet. Review the bracket below and certify to apply.</p>
+
+{{range .Preview.Impacts}}
+{{if .Voided}}
+<div class="warning">
+<p>Changing {{.RoundName}} match {{.MatchPosition}} will clear {{len .Voided}} downstream result(s):</p>
+<ul>
+{{range .Voided}}<li>{{.RoundName}} match {{.MatchPosition}} (was: {{.WinnerName}})</li>{{end}}
+</ul>
+</div>
+{{end}}
+{{end}}
+
+{{template "tournaments.bracket" .Preview.Bracket}}
+
+<h2>Pending entries</h2>
+<ul>
+{{range .Preview.Impacts}}<li>{{.RoundName}} match {{.MatchPosition}}</li>{{end}}
+</ul>
+
+<form method="POST" action="{{route "admin.bulk.confirm" "tournament" .TournamentID}}">
+{{csrfField}}
+<input type="hidden" name="payload" value="{{.Payload}}">
+<p><label><input type="checkbox" name="certify" value="on"> I certify these results are correct</label></p>
+<p><button type="submit">Apply bulk results</button> <a href="{{route "admin.tournaments.show" "tournament" .TournamentID}}">Cancel</a></p>
+</form>
+{{end}}
