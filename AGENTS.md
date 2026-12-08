@@ -1,7 +1,85 @@
-# Knockout Agent Notes
+# Knockout
+
+Knockout is a generic single-elimination bracket results engine in Laravel Go, with a
+server-rendered bracket display (semantic HTML + CSS, no JavaScript framework), admin
+result entry, and public viewing. No Bracketry, no sport-specific modeling, no JSON API
+in V1. The build contract is `specs/knockout.md`, including the clarification decisions
+accepted before the build.
+
+## Project Layout
+
+- `bootstrap/app.go` — Application options (`bootstrap.Options()`), routes, middleware,
+  database drivers, migrations, and seeders.
+- `routes/` — Route definitions (`web.go`).
+- `handlers/` — Request handler packages organized by resource (`pages`, `tournaments`,
+  `sessions`, `sociallogin`, `admin`, `entries`).
+- `actions/` — Shared domain logic: bracket generation (`tournaments.go`), bracket
+  loading and previews (`bracket.go`), transactional result application with propagation
+  and void cascades (`results.go`), entrant/placement management (`entrants.go`), and
+  bulk-upload parsing (`bulk.go`). Both the manual and bulk entry paths go through one
+  validation-and-propagation core — keep it that way.
+- `models/` — Database models (and `CurrentUser`).
+- `middleware/` — `ShareAdmin` (shares the admin flag with views), `RequireAdmin`.
+- `database/` — Migrations, seeders (including the Demo Cup seeder), and factories.
+- `resources/views/` — Server-rendered `html/template` pages (`layout.html` plus one
+  directory per area). Views stay dumb: the server resolves slot occupants and status
+  before rendering.
+- `resources/css/` — Plain CSS, copied to `public/build` by `npm run build`.
+- `tests/feature/` — Feature tests using `tests.New(t)` plus the scripted-tournament
+  walkthrough (`walkthrough_test.go`).
+
+## Commands
+
+- Run tests: `go test ./...` (filter by name, e.g. `go test ./tests/feature -run Posts`)
+- Run app commands: `go run . <command>` (e.g. `go run . route:list`, `go run . migrate`,
+  `go run . db:seed`)
+- Vet Go: `go vet ./...`
+- Format Go: `gofmt -w .`
+- Build frontend assets: `npm run build`
+- Serve locally: `go run . serve` (needs Postgres; see `.env.example`)
+
+## Conventions
+
+- Check the installed framework docs first. Never guess Laravel for Go APIs from Laravel
+  PHP or other Go frameworks — use the `writing-laravel-go-apps` skill to locate and read
+  the exact Markdown docs for the installed `go.laravel.com` version.
+- Check sibling files before adding new code and match the application's existing patterns.
+  Be disciplined about creating new folders — organize cleanly by domain and group small
+  related things together rather than splitting every type into its own file.
+- Keep handlers lean and resource-oriented (`Index`, `Show`, `Create`, `Store`, `Edit`,
+  `Update`, `Destroy`). Result entry is a two-step preview-and-certify flow over plain
+  form posts: `Preview`/`BulkPreview` render the dry run, `Confirm`/`BulkConfirm` apply
+  it. Never apply clearing changes without the preview step.
+- Domain rules live in `actions/`, not handlers: generated pre-linked match trees
+  (sizes 2–128, no byes), `model.Update` writes only values that differ from the struct
+  (never mutate a struct before persisting it — use overlays, see `results.go`), UUID
+  primary keys everywhere (standard `uuid`, not google's), soft deletes via `deleted_at`.
+- Bracket rendering discipline: fixed card geometry with ellipsis, three slot states
+  (winner/loser/TBD), two match states, horizontal scroll with sticky round headers.
+  Score strings are display-only, max 7 characters, plain text.
+- Write expressive, direct, idiomatic Go. Favor clear domain names, short cohesive
+  functions, and shallow structure over layers of indirection. Use comments sparingly —
+  only for a non-obvious *why*, never to narrate what the code does.
+- Keep tests straightforward and focused on app behavior. Write HTTP feature tests
+  (`client.Get`, `client.Post`, etc.) plus direct `actions` tests for the propagation
+  core, and verify changes with real tests rather than throwaway scripts. The walkthrough
+  test must stay green: it is the automated acceptance script.
+- Auth is admin-only (single admin, GitHub login, everything else public). Never
+  auto-create accounts; unknown verified emails are refused at the callback.
 
 ## Agent Routing
 
 - Coordinator plans, workers execute: fan bulk/subagent work to Ember (`muse-ember-1.0`, low effort), keep coordination on Spark High.
 - Escalate only on complexity: multi-file, ambiguous spec, or failing tests go to Spark High, then Wonder for architecture/hard debug.
 - Never use Wonder for renames, single-file edits, or triage.
+
+## Skills
+
+Load the relevant skill under `.agents/skills/` when working on these areas:
+
+- `writing-laravel-go-apps` — Locating version-matched framework docs, application structure, resource handlers, action functions, and Go style.
+- `database-and-models` — Models, queries, relationships, forward-only migrations, schema builder, and factories.
+- `validation-and-input` — Typed request bodies (`r.Validate`), query structs (`r.Query`), `validation.For` rules, and custom rules.
+- `auth-and-authorization` — Session/request authentication, `models.CurrentUser`, `auth.Ability` policies, and permission checks.
+- `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks (future use; V1 has none).
+- `testing-laravel-go-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
