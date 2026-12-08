@@ -67,6 +67,12 @@ accepted before the build.
 - Auth is admin-only (single admin, GitHub login, everything else public). Never
   auto-create accounts; unknown verified emails are refused at the callback.
 
+## Specs
+
+- Specs live in `specs/<feature>.md` (see [knockout.md](/Users/tomslanda/Projects/repos/knockout/specs/knockout.md)) and are source of truth for scope and acceptance.
+- Implement exactly what the active spec says; on conflict, spec wins over chat and prior code.
+- If no spec is named, ask which one governs before building.
+
 ## Agent Routing
 
 - Coordinator plans, workers execute: fan bulk/subagent work to Ember (`muse-ember-1.0`, low effort), keep coordination on Spark High.
