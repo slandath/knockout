@@ -203,6 +203,29 @@ type EntryImpact struct {
 	Voided        []VoidedResult
 }
 
+func (rv RoundView) Pending() int {
+	n := 0
+	for _, m := range rv.Matches {
+		if !m.Entered {
+			n++
+		}
+	}
+
+	return n
+}
+
+func (b *Bracket) CurrentRound() int {
+	for _, r := range b.Rounds {
+		for _, m := range r.Matches {
+			if !m.Entered {
+				return r.Round.Position
+			}
+		}
+	}
+
+	return 0
+}
+
 func (b *Bracket) StatusLabel() string {
 	switch b.Status {
 	case models.StatusSetup:

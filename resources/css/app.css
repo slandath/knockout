@@ -67,6 +67,10 @@ input, select, textarea { font-size: 1rem; padding: 0.4rem 0.5rem; border: 1px s
 .entry-table { border-collapse: collapse; width: 100%; background: var(--card); }
 .entry-table th, .entry-table td { border: 1px solid var(--border); padding: 0.4rem 0.6rem; text-align: left; }
 
+details.task { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 1rem; margin: 0.75rem 0; }
+details.task > summary { cursor: pointer; font-weight: 700; padding: 0.25rem 0; }
+.task-tag { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 400; background: #e0e7ff; border: 1px solid var(--primary); }
+
 .bracket-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
 .bracket { display: flex; gap: 2.5rem; padding: 1.5rem; min-width: max-content; align-items: stretch; }
 

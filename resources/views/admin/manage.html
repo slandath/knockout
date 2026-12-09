@@ -16,11 +16,13 @@
 
 {{template "tournaments.bracket" .Bracket}}
 
-<h2>Round results</h2>
+{{if .Bracket.CurrentRound}}
+<h2>Enter results</h2>
 {{range .Bracket.Rounds}}
 {{$round := .Round}}
-<section class="round-entry">
-<h3>{{$round.DisplayName}}</h3>
+{{$pending := .Pending}}
+<details class="task" data-round="{{$round.Position}}"{{if eq $round.Position $.Bracket.CurrentRound}} open{{end}}>
+<summary>{{$round.DisplayName}} · {{len .Matches}} matches, {{$pending}} pending{{if eq $round.Position $.Bracket.CurrentRound}} <span class="task-tag">current task</span>{{end}}</summary>
 <form method="POST" action="{{route "admin.entries.preview" "tournament" $.Bracket.Tournament.ID "round" $round.ID}}">
 {{csrfField}}
 <table class="entry-table">
@@ -56,10 +58,46 @@
 <label>Round name <input name="alias" value="{{with $round.Alias}}{{.}}{{end}}" maxlength="60" placeholder="{{$round.Name}}"></label>
 <button type="submit">Rename</button>
 </form>
-</section>
+</details>
+{{end}}
+{{else}}
+<p class="notice">Every round is decided. Reopen any round below to change a result with preview and confirmation.</p>
+{{range .Bracket.Rounds}}
+{{$round := .Round}}
+<details class="task" data-round="{{$round.Position}}">
+<summary>{{$round.DisplayName}} · decided</summary>
+<form method="POST" action="{{route "admin.entries.preview" "tournament" $.Bracket.Tournament.ID "round" $round.ID}}">
+{{csrfField}}
+<table class="entry-table">
+<thead><tr><th>Match</th><th>Slot 1</th><th>Slot 2</th><th>Winner</th><th>Score</th></tr></thead>
+<tbody>
+{{range $i, $m := .Matches}}
+{{$slotA := index $m.Slots 0}}
+{{$slotB := index $m.Slots 1}}
+<tr>
+<td>{{$m.Match.Position}}<input type="hidden" name="entries[{{$i}}][match_id]" value="{{$m.Match.ID}}"></td>
+<td>{{$slotA.EntrantName}}</td>
+<td>{{$slotB.EntrantName}}</td>
+<td>
+<select name="entries[{{$i}}][winner_id]">
+<option value="">— undecided —</option>
+<option value="{{$slotA.EntrantID}}"{{if eq $m.WinnerID $slotA.EntrantID}} selected{{end}}>{{$slotA.EntrantName}}</option>
+<option value="{{$slotB.EntrantID}}"{{if eq $m.WinnerID $slotB.EntrantID}} selected{{end}}>{{$slotB.EntrantName}}</option>
+</select>
+</td>
+<td><input name="entries[{{$i}}][score]" value="{{$m.Score}}" maxlength="7" size="8" placeholder="e.g. 3-1"></td>
+</tr>
+{{end}}
+</tbody>
+</table>
+<p><button type="submit">Preview round results</button></p>
+</form>
+</details>
+{{end}}
 {{end}}
 
-<h2>Entrants</h2>
+<details class="task" data-task="entrants"{{if eq (print .Bracket.Status) "setup"}} open{{end}}>
+<summary>Entrants{{if eq (print .Bracket.Status) "setup"}} <span class="task-tag">placements editable</span>{{end}}</summary>
 <form method="POST" action="{{route "admin.entrants.update" "tournament" .Bracket.Tournament.ID}}">
 {{csrfField}}
 <table class="entry-table">
@@ -102,8 +140,10 @@
 {{end}}
 <p><button type="submit">Save entrants</button></p>
 </form>
+</details>
 
-<h2>Bulk results upload</h2>
+<details class="task" data-task="bulk">
+<summary>Bulk results upload</summary>
 <p>Paste JSON or choose a file. Nothing is applied until you preview and certify.</p>
 <pre class="quiet">{"results": [{"match_id": "…", "winner_entrant_id": "…", "score": "3-1"}]}</pre>
 <form method="POST" action="{{route "admin.bulk.preview" "tournament" .Bracket.Tournament.ID}}" enctype="multipart/form-data">
@@ -112,8 +152,10 @@
 <p><label>Or JSON file<br><input type="file" name="payload_file" accept=".json,application/json"></label></p>
 <p><button type="submit">Preview bulk upload</button></p>
 </form>
+</details>
 
-<h2>Match reference</h2>
+<details class="task" data-task="reference">
+<summary>Match reference</summary>
 <table class="entry-table">
 <thead><tr><th>Round</th><th>Match</th><th>Match ID</th><th>Slots</th><th>Status</th></tr></thead>
 <tbody>
@@ -132,9 +174,11 @@
 {{end}}
 </tbody>
 </table>
+</details>
 
 {{if .History}}
-<h2>Result history</h2>
+<details class="task" data-task="history">
+<summary>Result history ({{len .History}})</summary>
 <table class="entry-table">
 <thead><tr><th>When</th><th>Match</th><th>Action</th><th>Winner</th><th>Score</th><th>By</th></tr></thead>
 <tbody>
@@ -143,12 +187,15 @@
 {{end}}
 </tbody>
 </table>
+</details>
 {{end}}
 
-<h2>Danger zone</h2>
+<details class="task" data-task="danger">
+<summary>Danger zone</summary>
 <form method="POST" action="{{route "admin.tournaments.destroy" "tournament" .Bracket.Tournament.ID}}">
 {{csrfField}}
 <p><label>Type the tournament name to confirm deletion<br><input name="confirm" autocomplete="off"></label></p>
 <p><button type="submit" class="danger">Delete tournament</button></p>
 </form>
+</details>
 {{end}}

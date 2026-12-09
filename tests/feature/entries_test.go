@@ -128,6 +128,28 @@ func TestRoundEntryFormRoundTrip(t *testing.T) {
 	client.Get("/t/" + tournament.ID.String()).AssertOK().AssertSee("In progress")
 }
 
+func TestManageOpensOnlyCurrentTask(t *testing.T) {
+	client, admin := adminClient(t)
+	client = client.ActingAs(admin)
+	tournament := createTournament(t, client, "A", "B", "C", "D")
+
+	client.Get("/admin/t/" + tournament.ID.String()).AssertOK().
+		AssertSee(`data-round="1" open`).
+		AssertDontSee(`data-round="2" open`).
+		AssertSee(`data-task="entrants" open`)
+
+	bracket, err := actions.LoadBracket(client.Context(), tournament.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bracket = decide(t, client, bracket, 1, []string{"A", "C"})
+
+	client.Get("/admin/t/" + tournament.ID.String()).AssertOK().
+		AssertSee(`data-round="2" open`).
+		AssertDontSee(`data-round="1" open`).
+		AssertDontSee(`data-task="entrants" open`)
+}
+
 func TestUncertifiedConfirmStaysOnPage(t *testing.T) {
 	client, admin := adminClient(t)
 	client = client.ActingAs(admin)
