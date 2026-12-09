@@ -30,6 +30,7 @@ type MatchView struct {
 type RoundView struct {
 	Round   models.Round
 	Matches []MatchView
+	IsFinal bool
 }
 
 type Bracket struct {
@@ -117,8 +118,8 @@ func LoadBracket(ctx context.Context, tournamentID uuid.UUID) (*Bracket, error) 
 
 	bracket := &Bracket{Tournament: tournament, Entrants: entrants}
 	resultCount := 0
-	for _, round := range rounds {
-		rv := RoundView{Round: round}
+	for ri, round := range rounds {
+		rv := RoundView{Round: round, IsFinal: ri == len(rounds)-1}
 		for _, m := range matchesByRound[round.ID] {
 			mv := MatchView{Match: m}
 			if res, ok := resultsByMatch[m.ID]; ok {

@@ -70,17 +70,57 @@ input, select, textarea { font-size: 1rem; padding: 0.4rem 0.5rem; border: 1px s
 .bracket-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
 .bracket { display: flex; gap: 2.5rem; padding: 1.5rem; min-width: max-content; align-items: stretch; }
 
-.round { display: flex; flex-direction: column; gap: 1rem; min-width: 220px; }
-.round-header { position: sticky; top: 0; background: var(--card); margin: 0; padding: 0.25rem 0; font-size: 1rem; z-index: 1; }
+.round { display: flex; flex-direction: column; justify-content: space-around; min-width: 220px; position: relative; padding-top: 2.75rem; }
+.round-header { position: absolute; top: 0.5rem; left: 0; right: 0; background: var(--card); margin: 0; padding: 0.25rem 0; font-size: 1rem; z-index: 1; }
 
 .match {
+  flex: none;
   width: 220px;
+  height: 11rem;
+  margin-block: 0.5rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 0.5rem;
   background: var(--card);
   position: relative;
 }
+
+/* Bracket connectors, CSS only. Round columns stretch to equal height and
+   distribute fixed-height cards with space-around, so each fed card sits
+   exactly centered between its two feeders. Feeder stubs meet a riser drawn
+   on the fed card; riser height doubles each round and needs no per-size
+   rules. Refs #1. */
+.match::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  right: -1.25rem;
+  width: 1.25rem;
+  height: 2px;
+  background: var(--border);
+}
+.round-final .match::after { display: none; }
+
+.round-2 .match::before,
+.round-3 .match::before,
+.round-4 .match::before,
+.round-5 .match::before,
+.round-6 .match::before,
+.round-7 .match::before {
+  content: "";
+  position: absolute;
+  left: -1.25rem;
+  width: 1.25rem;
+  background:
+    linear-gradient(var(--border), var(--border)) left center / 2px 100% no-repeat,
+    linear-gradient(var(--border), var(--border)) center / 100% 2px no-repeat;
+}
+.round-2 .match::before { height: 12rem; top: calc(50% - 6rem); }
+.round-3 .match::before { height: 24rem; top: calc(50% - 12rem); }
+.round-4 .match::before { height: 48rem; top: calc(50% - 24rem); }
+.round-5 .match::before { height: 96rem; top: calc(50% - 48rem); }
+.round-6 .match::before { height: 192rem; top: calc(50% - 96rem); }
+.round-7 .match::before { height: 384rem; top: calc(50% - 192rem); }
 .match-title { margin: 0 0 0.4rem; font-size: 0.8rem; color: var(--muted); font-weight: 600; }
 .slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
 
@@ -97,4 +137,4 @@ input, select, textarea { font-size: 1rem; padding: 0.4rem 0.5rem; border: 1px s
 .slot-winner { border-color: var(--success); border-width: 2px; font-weight: 700; }
 .slot-loser { opacity: 0.65; }
 .slot-tbd { color: var(--muted); font-style: italic; }
-.result-line { margin: 0.4rem 0 0; font-size: 0.85rem; }
+.result-line { margin: 0.4rem 0 0; font-size: 0.85rem; min-height: 1.5rem; }

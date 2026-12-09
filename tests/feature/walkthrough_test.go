@@ -109,5 +109,6 @@ func TestScriptedTournamentWalkthrough(t *testing.T) {
 		t.Fatalf("history has %d rows, want 7", len(history))
 	}
 
-	client.Get("/t/" + tournament.ID.String()).AssertOK().AssertSee("Champion: A")
+	client.Get("/t/" + tournament.ID.String()).AssertOK().AssertSee("Champion: A").
+		AssertSee("round-2").AssertSee("round-final")
 }
