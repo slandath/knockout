@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/db"
 
 	"app/actions"
+	"app/models"
 )
 
 func TestEntrantRenamePropagates(t *testing.T) {
@@ -125,4 +126,61 @@ func TestRoundEntryFormRoundTrip(t *testing.T) {
 		AssertRedirect("/admin/t/" + tournament.ID.String())
 
 	client.Get("/t/" + tournament.ID.String()).AssertOK().AssertSee("In progress")
+}
+
+func TestUncertifiedConfirmStaysOnPage(t *testing.T) {
+	client, admin := adminClient(t)
+	client = client.ActingAs(admin)
+	tournament := createTournament(t, client, "A", "B", "C", "D")
+
+	bracket, err := actions.LoadBracket(client.Context(), tournament.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	round1 := roundMatchIDs(bracket, 1)
+	roundID := round1[0].Match.RoundID.String()
+	form := url.Values{}
+	for i, m := range round1 {
+		prefix := "entries[" + strconv.Itoa(i) + "]"
+		form.Set(prefix+"[match_id]", m.Match.ID.String())
+		form.Set(prefix+"[winner_id]", m.Slots[0].EntrantID())
+	}
+
+	client.Post("/admin/t/"+tournament.ID.String()+"/rounds/"+roundID+"/entries/confirm", form).
+		AssertUnprocessable().
+		AssertSee("certify the results are correct").
+		AssertSee("A")
+
+	bracket, err = actions.LoadBracket(client.Context(), tournament.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bracket.Status != models.StatusSetup {
+		t.Fatalf("uncertified submit must not persist, status = %s", bracket.Status)
+	}
+}
+
+func TestUncertifiedBulkConfirmStaysOnPage(t *testing.T) {
+	client, admin := adminClient(t)
+	client = client.ActingAs(admin)
+	tournament := createTournament(t, client, "A", "B", "C", "D")
+
+	bracket, err := actions.LoadBracket(client.Context(), tournament.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	round1 := roundMatchIDs(bracket, 1)
+	payload := `{"results": [{"match_id": "` + round1[0].Match.ID.String() + `", "winner_entrant_id": "` + round1[0].Slots[0].EntrantID() + `"}]}`
+
+	client.Post("/admin/t/"+tournament.ID.String()+"/bulk/confirm", url.Values{"payload": {payload}}).
+		AssertUnprocessable().
+		AssertSee("certify the results are correct")
+
+	bracket, err = actions.LoadBracket(client.Context(), tournament.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bracket.Status != models.StatusSetup {
+		t.Fatalf("uncertified submit must not persist, status = %s", bracket.Status)
+	}
 }

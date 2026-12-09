@@ -72,17 +72,26 @@ func Preview(r *web.Request) *web.Response {
 		return manageWithError(r, tournament, "Pick at least one winner.")
 	}
 
+	return renderConfirm(r, tournament, roundID, entries, "")
+}
+
+func renderBulkConfirm(r *web.Request, tournament uuid.UUID, payload string, entries []actions.MatchEntry, formError string) *web.Response {
 	preview, err := actions.PreviewEntries(r, tournament, entries)
 	if err != nil {
 		return manageWithError(r, tournament, err.Error())
 	}
 
-	return web.View("entries.confirm", ConfirmPage{
+	res := web.View("entries.bulk_confirm", BulkConfirmPage{
 		TournamentID: tournament,
-		RoundID:      roundID,
-		Entries:      entries,
+		Payload:      payload,
 		Preview:      preview,
+		FormError:    formError,
 	})
+	if formError != "" {
+		return res.WithStatus(422)
+	}
+
+	return res
 }
 
 type ConfirmPage struct {
@@ -90,6 +99,27 @@ type ConfirmPage struct {
 	RoundID      uuid.UUID
 	Entries      []actions.MatchEntry
 	Preview      *actions.EntryPreview
+	FormError    string
+}
+
+func renderConfirm(r *web.Request, tournament, roundID uuid.UUID, entries []actions.MatchEntry, formError string) *web.Response {
+	preview, err := actions.PreviewEntries(r, tournament, entries)
+	if err != nil {
+		return manageWithError(r, tournament, err.Error())
+	}
+
+	res := web.View("entries.confirm", ConfirmPage{
+		TournamentID: tournament,
+		RoundID:      roundID,
+		Entries:      entries,
+		Preview:      preview,
+		FormError:    formError,
+	})
+	if formError != "" {
+		return res.WithStatus(422)
+	}
+
+	return res
 }
 
 type confirmForm struct {
@@ -107,12 +137,16 @@ func Confirm(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if !form.Certify {
-		return manageWithError(r, tournament, "Confirm that the results are correct before submitting.")
-	}
 	entries, err := toMatchEntries(form.Entries)
 	if err != nil {
 		return manageWithError(r, tournament, err.Error())
+	}
+	roundID, err := uuid.Parse(r.PathValue("round"))
+	if err != nil {
+		return manageWithError(r, tournament, "Unknown round.")
+	}
+	if !form.Certify {
+		return renderConfirm(r, tournament, roundID, entries, "Check the box to certify the results are correct, then submit again.")
 	}
 
 	user := models.CurrentUser(r)
@@ -171,22 +205,14 @@ func BulkPreview(r *web.Request) *web.Response {
 		return manageWithError(r, tournament, err.Error())
 	}
 
-	preview, err := actions.PreviewEntries(r, tournament, entries)
-	if err != nil {
-		return manageWithError(r, tournament, err.Error())
-	}
-
-	return web.View("entries.bulk_confirm", BulkConfirmPage{
-		TournamentID: tournament,
-		Payload:      string(data),
-		Preview:      preview,
-	})
+	return renderBulkConfirm(r, tournament, string(data), entries, "")
 }
 
 type BulkConfirmPage struct {
 	TournamentID uuid.UUID
 	Payload      string
 	Preview      *actions.EntryPreview
+	FormError    string
 }
 
 func BulkConfirm(r *web.Request) *web.Response {
@@ -199,9 +225,6 @@ func BulkConfirm(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if !form.Certify {
-		return manageWithError(r, tournament, "Confirm that the results are correct before submitting.")
-	}
 	data, err := readBulk(form)
 	if err != nil {
 		return manageWithError(r, tournament, "Could not read the upload.")
@@ -209,6 +232,9 @@ func BulkConfirm(r *web.Request) *web.Response {
 	entries, err := actions.ParseBulkPayload(data)
 	if err != nil {
 		return manageWithError(r, tournament, err.Error())
+	}
+	if !form.Certify {
+		return renderBulkConfirm(r, tournament, string(data), entries, "Check the box to certify the results are correct, then submit again.")
 	}
 
 	user := models.CurrentUser(r)

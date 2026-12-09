@@ -4,6 +4,7 @@
 
 {{define "content"}}
 <h1>Confirm bulk upload</h1>
+{{with .FormError}}<p class="form-error">{{.}}</p>{{end}}
 <p>This is a dry run. Nothing has been saved yet. Review the bracket below and certify to apply.</p>
 
 {{range .Preview.Impacts}}
