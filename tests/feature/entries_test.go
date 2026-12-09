@@ -151,6 +151,23 @@ func TestManageOpensOnlyCurrentTask(t *testing.T) {
 		AssertDontSee(`data-task="entrants" open`)
 }
 
+func TestMatchReferenceShowsIDs(t *testing.T) {
+	client, admin := adminClient(t)
+	client = client.ActingAs(admin)
+	tournament := createTournament(t, client, "A", "B", "C", "D")
+
+	bracket, err := actions.LoadBracket(client.Context(), tournament.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	round1 := roundMatchIDs(bracket, 1)
+	client.Get("/admin/t/" + tournament.ID.String()).AssertOK().
+		AssertSee(round1[0].Match.ID.String()).
+		AssertSee(bracket.Entrants[0].ID.String()).
+		AssertSee("bulk template")
+}
+
 func TestUncertifiedConfirmStaysOnPage(t *testing.T) {
 	client, admin := adminClient(t)
 	client = client.ActingAs(admin)

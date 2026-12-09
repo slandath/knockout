@@ -21,7 +21,7 @@ type bulkPayload struct {
 	Results []bulkResult `json:"results"`
 }
 
-const bulkTemplateHelp = "One entry per match. Copy match_id values from the Match reference table; winner_entrant_id must be one of the match's two current entrants (their IDs are in the table too). score is optional, plain text, max 7 characters. Omit matches you are not deciding yet. Replace every WINNER_ENTRANT_ID placeholder before uploading, then preview and certify in the app."
+const bulkTemplateHelp = "One entry per match. Copy match_id and winner_entrant_id values from the Match reference section on the tournament's manage page; the winner must be one of the match's two current entrants. score is optional, plain text, max 7 characters. Omit matches you are not deciding yet. Replace every WINNER_ENTRANT_ID placeholder before uploading, then preview and certify in the app."
 
 func BulkTemplateFilename(tournament models.Tournament) string {
 	var slug strings.Builder

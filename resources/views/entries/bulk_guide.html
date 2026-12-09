@@ -14,8 +14,8 @@ button — it is prefilled with this tournament's real IDs.</p>
 <thead><tr><th>Field</th><th>Required</th><th>Meaning</th></tr></thead>
 <tbody>
 <tr><td><code>results</code></td><td>yes</td><td>Array of per-match results. Must not be empty (max 256).</td></tr>
-<tr><td><code>results[].match_id</code></td><td>yes</td><td>UUID of the match, from the Match reference table. Each match at most once per upload.</td></tr>
-<tr><td><code>results[].winner_entrant_id</code></td><td>yes</td><td>UUID of the winner. Must be one of the match's two <em>current</em> occupants — the Match reference table shows them. Anything else is rejected.</td></tr>
+<tr><td><code>results[].match_id</code></td><td>yes</td><td>UUID of the match, from the Match reference section on the tournament's manage page. Each match at most once per upload.</td></tr>
+<tr><td><code>results[].winner_entrant_id</code></td><td>yes</td><td>UUID of the winner. Must be one of the match's two <em>current</em> occupants — the Match reference section lists each slot's entrant UUID. Anything else is rejected.</td></tr>
 <tr><td><code>results[].score</code></td><td>no</td><td>Optional display string, plain text, max 7 characters (e.g. <code>3-1</code>). Omit it or leave it out when there is no score.</td></tr>
 <tr><td><code>_help</code></td><td>no</td><td>Free-text explanation carried by the template download. Ignored on upload.</td></tr>
 </tbody>

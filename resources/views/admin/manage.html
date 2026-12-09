@@ -163,21 +163,25 @@
 </div>
 </details>
 
-<details class="task Box mb-3" data-task="reference">
+<details class="task Box mb-3" data-task="reference" id="match-reference">
 <summary class="Box-header"><svg class="chev octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"></path></svg><span>Match reference</span></summary>
 <div class="Box-body">
+<p>IDs for the <a href="{{route "admin.bulk.template" "tournament" .Bracket.Tournament.ID}}">bulk template</a> live here — one row per match.</p>
 <table class="entry-table">
-<thead><tr><th>Round</th><th>Match</th><th>Match ID</th><th>Slots</th><th>Status</th></tr></thead>
+<thead><tr><th>Round</th><th>Match</th><th>Match ID</th><th>Slot 1</th><th>Slot 2</th><th>Status</th></tr></thead>
 <tbody>
 {{range .Bracket.Rounds}}
 {{$roundName := .Round.DisplayName}}
 {{range .Matches}}
 {{$ref := .}}
+{{$slotA := index $ref.Slots 0}}
+{{$slotB := index $ref.Slots 1}}
 <tr>
 <td>{{$roundName}}</td>
 <td>{{$ref.Match.Position}}</td>
-<td class="quiet">{{$ref.Match.ID}}</td>
-<td>{{(index $ref.Slots 0).EntrantName}} vs {{(index $ref.Slots 1).EntrantName}}</td>
+<td><code class="uuid">{{$ref.Match.ID}}</code></td>
+<td>{{$slotA.EntrantName}}{{with $slotA.EntrantID}}<br><code class="uuid">{{.}}</code>{{end}}</td>
+<td>{{$slotB.EntrantName}}{{with $slotB.EntrantID}}<br><code class="uuid">{{.}}</code>{{end}}</td>
 <td>{{if $ref.Entered}}decided{{else}}pending{{end}}</td>
 </tr>
 {{end}}
