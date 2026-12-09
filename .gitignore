@@ -5,3 +5,5 @@ storage/
 app
 bin/
 coverage.out
+
+.DS_Store
