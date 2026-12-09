@@ -60,6 +60,23 @@ including the clarification decisions accepted before the build.
 - Write expressive, direct, idiomatic Go. Favor clear domain names, short cohesive
   functions, and shallow structure over layers of indirection. Use comments sparingly —
   only for a non-obvious *why*, never to narrate what the code does.
+
+## Design Language
+
+- Primer CSS ([pinned build](https://unpkg.com/@primer/css@22.3.3/dist/primer.css), loaded in
+  `resources/views/layout.html`) is the design language. Prefer its components over
+  hand-written CSS: `Box`/`Box-header`/`Box-body` for sections, `btn`/`btn-primary`/
+  `btn-danger` for buttons, `form-control`/`form-select` for inputs, `flash` for banners.
+- New hand-written CSS in `resources/css/app.css` is limited to what Primer cannot do:
+  the bracket renderer (fixed card geometry, pseudo-element connectors), the native
+  `<details>` disclosure wiring, and `.pill` status tags. Keep those blocks commented
+  with their rationale.
+- Primer v22 gotchas, verified against the pinned build: theme attributes are required
+  on `<html>` (`data-color-mode="light" data-light-theme="light" data-dark-theme="dark"`)
+  or component colors silently do not apply; colored `Label`s were removed upstream, so
+  status tags use the local `.pill` class instead.
+- Icons: inline Octicon SVGs (Primer-native, no JS) for new work; the Material Symbols
+  `.icon` font remains only on pre-existing buttons until migrated.
 - Keep tests straightforward and focused on app behavior. Write HTTP feature tests
   (`client.Get`, `client.Post`, etc.) plus direct `actions` tests for the propagation
   core, and verify changes with real tests rather than throwaway scripts. The walkthrough

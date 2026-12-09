@@ -27,13 +27,13 @@
 <p><label>Tournament name<br><input name="name" value="{{old "name"}}" required maxlength="120"></label></p>
 <p><label>Description (optional)<br><input name="description" value="{{old "description"}}" maxlength="280"></label></p>
 <p><label>Entrants, one per line (count must be 2, 4, 8, 16, 32, 64, or 128)<br><textarea name="entrants" rows="8" required>{{old "entrants"}}</textarea></label></p>
-<p><button type="submit">Create tournament</button></p>
+<p><button type="submit"><span class="icon">add</span> Create tournament</button></p>
 </form>
 
 <h2>Demo tournament</h2>
 <p>Reset the sample 8-entrant tournament at any time.</p>
 <form method="POST" action="{{route "admin.demo.reset"}}">
 {{csrfField}}
-<p><button type="submit">Reset demo tournament</button></p>
+<p><button type="submit"><span class="icon">refresh</span> Reset demo tournament</button></p>
 </form>
 {{end}}

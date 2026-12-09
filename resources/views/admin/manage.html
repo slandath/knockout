@@ -5,14 +5,14 @@
 {{define "content"}}
 <p class="crumb"><a href="/admin">Admin</a> · <a href="{{route "tournaments.show" "tournament" .Bracket.Tournament.ID}}">public view</a></p>
 <h1>{{.Bracket.Tournament.Name}}</h1>
-<p><span class="status status-{{.Bracket.Status}}">{{.Bracket.StatusLabel}}</span>
+<p><span class="pill">{{.Bracket.StatusLabel}}</span>
 {{with .Bracket.Champion}}<span class="champion">Champion: {{.Name}}</span>{{end}}</p>
 {{if eq (print .Bracket.Status) "setup"}}
-<p class="notice">Placements are editable. Once the first result is saved, placements lock.</p>
+<p class="flash">Placements are editable. Once the first result is saved, placements lock.</p>
 {{else}}
-<p class="notice">Placements are locked. Changes go through result entry with preview and confirmation.</p>
+<p class="flash">Placements are locked. Changes go through result entry with preview and confirmation.</p>
 {{end}}
-{{with .FormError}}<p class="form-error">{{.}}</p>{{end}}
+{{with .FormError}}<p class="flash flash-error">{{.}}</p>{{end}}
 
 {{template "tournaments.bracket" .Bracket}}
 
@@ -21,11 +21,12 @@
 {{range .Bracket.Rounds}}
 {{$round := .Round}}
 {{$pending := .Pending}}
-<details class="task" data-round="{{$round.Position}}"{{if eq $round.Position $.Bracket.CurrentRound}} open{{end}}>
-<summary>{{$round.DisplayName}} · {{len .Matches}} matches, {{$pending}} pending{{if eq $round.Position $.Bracket.CurrentRound}} <span class="task-tag">current task</span>{{end}}</summary>
+<details class="task Box mb-3" data-round="{{$round.Position}}"{{if eq $round.Position $.Bracket.CurrentRound}} open{{end}}>
+<summary class="Box-header"><svg class="chev octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"></path></svg><span>{{$round.DisplayName}} · {{len .Matches}} matches, {{$pending}} pending</span>{{if eq $round.Position $.Bracket.CurrentRound}} <span class="pill">current task</span>{{end}}</summary>
+<div class="Box-body">
 <form method="POST" action="{{route "admin.entries.preview" "tournament" $.Bracket.Tournament.ID "round" $round.ID}}">
 {{csrfField}}
-<table class="entry-table">
+<table class="entry-table" data-table>
 <thead><tr><th>Match</th><th>Slot 1</th><th>Slot 2</th><th>Winner</th><th>Score</th></tr></thead>
 <tbody>
 {{range $i, $m := .Matches}}
@@ -37,7 +38,7 @@
 <td>{{$slotB.EntrantName}}</td>
 <td>
 {{if and $slotA.Entrant $slotB.Entrant}}
-<select name="entries[{{$i}}][winner_id]">
+<select class="form-select" name="entries[{{$i}}][winner_id]">
 <option value="">— undecided —</option>
 <option value="{{$slotA.EntrantID}}"{{if eq $m.WinnerID $slotA.EntrantID}} selected{{end}}>{{$slotA.EntrantName}}</option>
 <option value="{{$slotB.EntrantID}}"{{if eq $m.WinnerID $slotB.EntrantID}} selected{{end}}>{{$slotB.EntrantName}}</option>
@@ -46,26 +47,28 @@
 <span class="quiet">waiting on earlier round</span>
 {{end}}
 </td>
-<td><input name="entries[{{$i}}][score]" value="{{$m.Score}}" maxlength="7" size="8" placeholder="e.g. 3-1"></td>
+<td><input class="form-control" name="entries[{{$i}}][score]" value="{{$m.Score}}" maxlength="7" size="8" placeholder="e.g. 3-1"></td>
 </tr>
 {{end}}
 </tbody>
 </table>
-<p><button type="submit">Preview round results</button></p>
+<p><button class="btn btn-primary" type="submit">Preview round results</button></p>
 </form>
-<form method="POST" action="{{route "admin.rounds.update" "tournament" $.Bracket.Tournament.ID "round" $round.ID}}" class="inline-form">
+<form method="POST" action="{{route "admin.rounds.update" "tournament" $.Bracket.Tournament.ID "round" $round.ID}}">
 {{csrfField}}
-<label>Round name <input name="alias" value="{{with $round.Alias}}{{.}}{{end}}" maxlength="60" placeholder="{{$round.Name}}"></label>
-<button type="submit">Rename</button>
+<p><label>Round name <input class="form-control" name="alias" value="{{with $round.Alias}}{{.}}{{end}}" maxlength="60" placeholder="{{$round.Name}}"></label>
+<button class="btn" type="submit">Rename</button></p>
 </form>
+</div>
 </details>
 {{end}}
 {{else}}
-<p class="notice">Every round is decided. Reopen any round below to change a result with preview and confirmation.</p>
+<p class="flash">Every round is decided. Reopen any round below to change a result with preview and confirmation.</p>
 {{range .Bracket.Rounds}}
 {{$round := .Round}}
-<details class="task" data-round="{{$round.Position}}">
-<summary>{{$round.DisplayName}} · decided</summary>
+<details class="task Box mb-3" data-round="{{$round.Position}}">
+<summary class="Box-header"><svg class="chev octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"></path></svg><span>{{$round.DisplayName}} · decided</span></summary>
+<div class="Box-body">
 <form method="POST" action="{{route "admin.entries.preview" "tournament" $.Bracket.Tournament.ID "round" $round.ID}}">
 {{csrfField}}
 <table class="entry-table">
@@ -79,32 +82,34 @@
 <td>{{$slotA.EntrantName}}</td>
 <td>{{$slotB.EntrantName}}</td>
 <td>
-<select name="entries[{{$i}}][winner_id]">
+<select class="form-select" name="entries[{{$i}}][winner_id]">
 <option value="">— undecided —</option>
 <option value="{{$slotA.EntrantID}}"{{if eq $m.WinnerID $slotA.EntrantID}} selected{{end}}>{{$slotA.EntrantName}}</option>
 <option value="{{$slotB.EntrantID}}"{{if eq $m.WinnerID $slotB.EntrantID}} selected{{end}}>{{$slotB.EntrantName}}</option>
 </select>
 </td>
-<td><input name="entries[{{$i}}][score]" value="{{$m.Score}}" maxlength="7" size="8" placeholder="e.g. 3-1"></td>
+<td><input class="form-control" name="entries[{{$i}}][score]" value="{{$m.Score}}" maxlength="7" size="8" placeholder="e.g. 3-1"></td>
 </tr>
 {{end}}
 </tbody>
 </table>
-<p><button type="submit">Preview round results</button></p>
+<p><button class="btn btn-primary" type="submit">Preview round results</button></p>
 </form>
+</div>
 </details>
 {{end}}
 {{end}}
 
-<details class="task" data-task="entrants"{{if eq (print .Bracket.Status) "setup"}} open{{end}}>
-<summary>Entrants{{if eq (print .Bracket.Status) "setup"}} <span class="task-tag">placements editable</span>{{end}}</summary>
+<details class="task Box mb-3" data-task="entrants"{{if eq (print .Bracket.Status) "setup"}} open{{end}}>
+<summary class="Box-header"><svg class="chev octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"></path></svg><span>Entrants</span>{{if eq (print .Bracket.Status) "setup"}} <span class="pill">placements editable</span>{{end}}</summary>
+<div class="Box-body">
 <form method="POST" action="{{route "admin.entrants.update" "tournament" .Bracket.Tournament.ID}}">
 {{csrfField}}
 <table class="entry-table">
 <thead><tr><th>Name</th></tr></thead>
 <tbody>
 {{range .Bracket.Entrants}}
-<tr><td><input name="names[{{.ID}}]" value="{{.Name}}" maxlength="120" required></td></tr>
+<tr><td><input class="form-control" name="names[{{.ID}}]" value="{{.Name}}" maxlength="120" required></td></tr>
 {{end}}
 </tbody>
 </table>
@@ -124,7 +129,7 @@
 <td>{{$m.Match.Position}}</td>
 <td>{{$slot.Position}}</td>
 <td>
-<select name="slots[{{$slot.ID}}]">
+<select class="form-select" name="slots[{{$slot.ID}}]">
 {{range $bracket.Entrants}}
 <option value="{{.ID}}"{{if eq .ID.String $slot.EntrantID}} selected{{end}}>{{.Name}}</option>
 {{end}}
@@ -138,24 +143,28 @@
 </tbody>
 </table>
 {{end}}
-<p><button type="submit">Save entrants</button></p>
+<p><button class="btn btn-primary" type="submit">Save entrants</button></p>
 </form>
+</div>
 </details>
 
-<details class="task" data-task="bulk">
-<summary>Bulk results upload</summary>
+<details class="task Box mb-3" data-task="bulk">
+<summary class="Box-header"><svg class="chev octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"></path></svg><span>Bulk results upload</span></summary>
+<div class="Box-body">
 <p>Paste JSON or choose a file. Nothing is applied until you preview and certify.</p>
 <pre class="quiet">{"results": [{"match_id": "…", "winner_entrant_id": "…", "score": "3-1"}]}</pre>
 <form method="POST" action="{{route "admin.bulk.preview" "tournament" .Bracket.Tournament.ID}}" enctype="multipart/form-data">
 {{csrfField}}
-<p><label>JSON<br><textarea name="payload" rows="6" cols="70"></textarea></label></p>
+<p><label>JSON<br><textarea class="form-control" name="payload" rows="6"></textarea></label></p>
 <p><label>Or JSON file<br><input type="file" name="payload_file" accept=".json,application/json"></label></p>
-<p><button type="submit">Preview bulk upload</button></p>
+<p><button class="btn btn-primary" type="submit">Preview bulk upload</button></p>
 </form>
+</div>
 </details>
 
-<details class="task" data-task="reference">
-<summary>Match reference</summary>
+<details class="task Box mb-3" data-task="reference">
+<summary class="Box-header"><svg class="chev octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"></path></svg><span>Match reference</span></summary>
+<div class="Box-body">
 <table class="entry-table">
 <thead><tr><th>Round</th><th>Match</th><th>Match ID</th><th>Slots</th><th>Status</th></tr></thead>
 <tbody>
@@ -174,11 +183,13 @@
 {{end}}
 </tbody>
 </table>
+</div>
 </details>
 
 {{if .History}}
-<details class="task" data-task="history">
-<summary>Result history ({{len .History}})</summary>
+<details class="task Box mb-3" data-task="history">
+<summary class="Box-header"><svg class="chev octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"></path></svg><span>Result history ({{len .History}})</span></summary>
+<div class="Box-body">
 <table class="entry-table">
 <thead><tr><th>When</th><th>Match</th><th>Action</th><th>Winner</th><th>Score</th><th>By</th></tr></thead>
 <tbody>
@@ -187,15 +198,18 @@
 {{end}}
 </tbody>
 </table>
+</div>
 </details>
 {{end}}
 
-<details class="task" data-task="danger">
-<summary>Danger zone</summary>
+<details class="task Box mb-3" data-task="danger">
+<summary class="Box-header"><svg class="chev octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"></path></svg><span>Danger zone</span></summary>
+<div class="Box-body">
 <form method="POST" action="{{route "admin.tournaments.destroy" "tournament" .Bracket.Tournament.ID}}">
 {{csrfField}}
-<p><label>Type the tournament name to confirm deletion<br><input name="confirm" autocomplete="off"></label></p>
-<p><button type="submit" class="danger">Delete tournament</button></p>
+<p><label>Type the tournament name to confirm deletion<br><input class="form-control" name="confirm" autocomplete="off"></label></p>
+<p><button class="btn btn-danger" type="submit">Delete tournament</button></p>
 </form>
+</div>
 </details>
 {{end}}

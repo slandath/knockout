@@ -142,3 +142,41 @@ details.task > summary { cursor: pointer; font-weight: 700; padding: 0.25rem 0; 
 .slot-loser { opacity: 0.65; }
 .slot-tbd { color: var(--muted); font-style: italic; }
 .result-line { margin: 0.4rem 0 0; font-size: 0.85rem; min-height: 1.5rem; }
+
+/* Primer spike on the manage page (local evaluation, not committed as direction).
+   Primer ships the components (Box, btn, form-control, Label, flash); this
+   block only wires native <details> disclosure to Primer styling. */
+.task > summary { cursor: pointer; list-style: none; }
+.task > summary::-webkit-details-marker { display: none; }
+.task > summary::marker { content: ""; }
+.task > summary.Box-header { display: flex; align-items: center; gap: 8px; }
+.task .chev { transition: transform 0.2s ease; flex: none; }
+.task[open] > summary .chev { transform: rotate(180deg); }
+
+/* Material Symbols icons. Global utility; glyphs inherit surrounding color. */
+.icon {
+  font-family: "Material Symbols Outlined", system-ui, sans-serif;
+  font-weight: normal;
+  font-style: normal;
+  font-size: 1.25rem;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: text-bottom;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  user-select: none;
+}
+
+/* Primer v22 dropped colored labels, so status tags use this pill. */
+.pill {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  background: var(--bgColor-neutral-muted, #f6f8fa);
+  border: 1px solid var(--borderColor-default, var(--border));
+}
