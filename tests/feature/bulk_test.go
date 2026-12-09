@@ -1,7 +1,10 @@
 package feature_test
 
 import (
+	"encoding/json"
 	"testing"
+
+	"uuid"
 
 	"app/actions"
 	"app/models"
@@ -59,6 +62,65 @@ func TestBulkUploadParsesAndValidates(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestBulkTemplateDownload(t *testing.T) {
+	client, admin := adminClient(t)
+	client = client.ActingAs(admin)
+	tournament := createTournament(t, client, "A", "B", "C", "D")
+
+	bracket, err := actions.LoadBracket(client.Context(), tournament.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bracket = decide(t, client, bracket, 1, []string{"A", "C"})
+
+	res := client.Get("/admin/t/" + tournament.ID.String() + "/bulk/template").AssertOK()
+	res.AssertHeaderContains("Content-Disposition", "attachment")
+	res.AssertHeaderContains("Content-Disposition", "test-cup-bulk-template.json")
+
+	var payload struct {
+		Help    string `json:"_help"`
+		Results []struct {
+			MatchID         string  `json:"match_id"`
+			WinnerEntrantID string  `json:"winner_entrant_id"`
+			Score           *string `json:"score"`
+		} `json:"results"`
+	}
+	if err := json.Unmarshal([]byte(res.Body), &payload); err != nil {
+		t.Fatalf("template is not valid JSON: %v", err)
+	}
+	if payload.Help == "" {
+		t.Fatal("template has no _help explanation")
+	}
+	if len(payload.Results) != 3 {
+		t.Fatalf("template has %d results, want 3 (all matches)", len(payload.Results))
+	}
+	decided := 0
+	placeholders := 0
+	for _, r := range payload.Results {
+		if r.WinnerEntrantID == "WINNER_ENTRANT_ID" {
+			placeholders++
+			continue
+		}
+		if _, err := uuid.Parse(r.WinnerEntrantID); err != nil {
+			t.Fatalf("prefilled winner %q is not a UUID", r.WinnerEntrantID)
+		}
+		decided++
+	}
+	if decided != 2 || placeholders != 1 {
+		t.Fatalf("want 2 prefilled winners and 1 placeholder, got %d and %d", decided, placeholders)
+	}
+	if _, err := actions.ParseBulkPayload([]byte(res.Body)); err == nil {
+		t.Fatal("template with placeholders should not parse cleanly")
+	}
+}
+
+func TestBulkTemplateRequiresAdmin(t *testing.T) {
+	client := tests.New(t)
+	tournament := createTournament(t, client, "A", "B", "C", "D")
+
+	client.Get("/admin/t/" + tournament.ID.String() + "/bulk/template").AssertRedirect("/login")
 }
 
 func TestBulkUploadHappyPath(t *testing.T) {

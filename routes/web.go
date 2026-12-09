@@ -38,6 +38,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	adminRoutes.Post("/admin/t/{tournament}/rounds/{round}/entries/confirm", entries.Confirm).Name("admin.entries.confirm")
 	adminRoutes.Post("/admin/t/{tournament}/bulk", entries.BulkPreview).Name("admin.bulk.preview")
 	adminRoutes.Post("/admin/t/{tournament}/bulk/confirm", entries.BulkConfirm).Name("admin.bulk.confirm")
+	adminRoutes.Get("/admin/t/{tournament}/bulk/template", entries.BulkTemplate).Name("admin.bulk.template")
 	adminRoutes.Post("/admin/t/{tournament}/entrants", admin.UpdateEntrants).Name("admin.entrants.update")
 	adminRoutes.Post("/admin/t/{tournament}/rounds/{round}/alias", admin.UpdateRound).Name("admin.rounds.update")
 	adminRoutes.Post("/admin/t/{tournament}/delete", admin.DestroyTournament).Name("admin.tournaments.destroy")

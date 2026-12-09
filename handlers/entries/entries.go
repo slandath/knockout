@@ -1,6 +1,7 @@
 package entries
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"strings"
@@ -213,6 +214,20 @@ type BulkConfirmPage struct {
 	Payload      string
 	Preview      *actions.EntryPreview
 	FormError    string
+}
+
+func BulkTemplate(r *web.Request) *web.Response {
+	tournament, err := actions.TournamentFromRouteID(r, "tournament")
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	data, name, err := actions.BulkTemplate(r, tournament)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.Attachment(name, bytes.NewReader(data))
 }
 
 func BulkConfirm(r *web.Request) *web.Response {

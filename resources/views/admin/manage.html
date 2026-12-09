@@ -157,6 +157,7 @@
 {{csrfField}}
 <p><label>JSON<br><textarea class="form-control" name="payload" rows="6"></textarea></label></p>
 <p><label>Or JSON file<br><input type="file" name="payload_file" accept=".json,application/json"></label></p>
+<p><a class="btn" href="{{route "admin.bulk.template" "tournament" .Bracket.Tournament.ID}}">Download template</a></p>
 <p><button class="btn btn-primary" type="submit">Preview bulk upload</button></p>
 </form>
 </div>
