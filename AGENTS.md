@@ -3,8 +3,8 @@
 Knockout is a generic single-elimination bracket results engine in Laravel Go, with a
 server-rendered bracket display (semantic HTML + CSS, no JavaScript framework), admin
 result entry, and public viewing. No Bracketry, no sport-specific modeling, no JSON API
-in V1. The build contract is `specs/knockout.md`, including the clarification decisions
-accepted before the build.
+in V1. The build contract is `specs/active.md` (currently `specs/knockout.md`),
+including the clarification decisions accepted before the build.
 
 ## Project Layout
 
@@ -69,15 +69,15 @@ accepted before the build.
 
 ## Specs
 
-- Specs live in `specs/<feature>.md` (see [knockout.md](/Users/tomslanda/Projects/repos/knockout/specs/knockout.md)) and are source of truth for scope and acceptance.
-- Implement exactly what the active spec says; on conflict, spec wins over chat and prior code.
-- If no spec is named, ask which one governs before building.
+- Specs live in `specs/<feature>.md` (see [knockout.md](/Users/tomslanda/Projects/repos/knockout/specs/knockout.md)). `specs/active.md` names the governing spec and is source of truth for scope and acceptance.
+- Read `specs/active.md` first. Implement exactly what it points to; on conflict, the active spec wins over chat and prior code.
+- Scope changes require a spec edit plus user approval. No build starts without an active spec.
 
 ## Agent Routing
 
-- Coordinator plans, workers execute: fan bulk/subagent work to Ember (`muse-ember-1.0`, low effort), keep coordination on Spark High.
-- Escalate only on complexity: multi-file, ambiguous spec, or failing tests go to Spark High, then Wonder for architecture/hard debug.
-- Never use Wonder for renames, single-file edits, or triage.
+- Coordinator plans, workers execute cheap: fan bulk/subagent work to the cheapest worker model at low effort, keep coordination on the stronger default model.
+- Escalate only on complexity: multi-file, ambiguous spec, or failing tests go up one tier, then to the frontier model for architecture/hard debug.
+- Never use the frontier model for renames, single-file edits, or triage.
 
 ## Skills
 
