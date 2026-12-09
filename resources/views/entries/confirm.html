@@ -34,6 +34,6 @@
 {{with $e.Score}}<input type="hidden" name="entries[{{$i}}][score]" value="{{.}}">{{end}}
 {{end}}
 <p><label><input type="checkbox" name="certify" value="on"> I certify these results are correct</label></p>
-<p><button type="submit">Apply results</button> <a href="{{route "admin.tournaments.show" "tournament" .TournamentID}}">Cancel</a></p>
+<p><button class="btn btn-primary" type="submit">Apply results</button> <a class="btn btn-danger" href="{{route "admin.tournaments.show" "tournament" .TournamentID}}">Cancel</a></p>
 </form>
 {{end}}

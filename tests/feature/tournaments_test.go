@@ -12,6 +12,22 @@ import (
 	"app/tests"
 )
 
+func TestNavbarPanel(t *testing.T) {
+	client := tests.New(t)
+	client.Get("/").AssertOK().
+		AssertSee("nav-toggle").
+		AssertSee("offcanvas").
+		AssertSee("Admin sign in").
+		AssertDontSee("Sign out")
+
+	client, admin := adminClient(t)
+	client = client.ActingAs(admin)
+	client.Get("/").AssertOK().
+		AssertSee("Admin dashboard").
+		AssertSee("Sign out").
+		AssertDontSee("Admin sign in</a>")
+}
+
 func TestGuestCannotReachAdmin(t *testing.T) {
 	client := tests.New(t)
 

@@ -112,7 +112,8 @@ func TestRoundEntryFormRoundTrip(t *testing.T) {
 	client.
 		Post("/admin/t/"+tournament.ID.String()+"/rounds/"+roundID+"/entries", form).
 		AssertOK().
-		AssertSee("Confirm results")
+		AssertSee("Confirm results").
+		AssertSee("btn btn-danger")
 
 	confirm := url.Values{"certify": {"on"}}
 	for i, m := range round1 {

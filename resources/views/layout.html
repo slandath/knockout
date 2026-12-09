@@ -10,17 +10,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 </head>
 <body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
 <header class="site-header">
 <nav class="site-nav">
-<a class="brand" href="/">Knockout</a>
-<span class="nav-links">
-{{if shared "isAdmin"}}
-<a href="/admin">Admin</a>
-<form method="POST" action="/logout" class="inline-form">{{csrfField}}<button type="submit" class="link-button">Sign out{{with shared "currentUserName"}} ({{.}}){{end}}</button></form>
-{{else}}
-<a href="/login">Admin sign in</a>
-{{end}}
-</span>
+<a class="brand btn-invisible" href="/">Knockout</a>
+<label for="nav-toggle" class="btn hamburger" aria-label="Open navigation"><svg class="octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.75A.75.75 0 0 1 1.75 2h12.5a.75.75 0 0 1 0 1.5H1.75A.75.75 0 0 1 1 2.75Zm0 5A.75.75 0 0 1 1.75 7h12.5a.75.75 0 0 1 0 1.5H1.75A.75.75 0 0 1 1 7.75ZM1.75 12h12.5a.75.75 0 0 1 0 1.5H1.75a.75.75 0 0 1 0-1.5Z"></path></svg><span>Menu</span></label>
 </nav>
 </header>
 <main class="page">
@@ -30,5 +24,21 @@
 <footer class="site-footer">
 <p>Single-elimination tournament results.</p>
 </footer>
+<label class="scrim" for="nav-toggle" aria-hidden="true"></label>
+<aside class="offcanvas" aria-label="Site navigation">
+<div class="offcanvas-head">
+<span>Knockout</span>
+<label for="nav-toggle" class="btn-octicon" aria-label="Close navigation"><svg class="octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.06 0 .749.749 0 0 1 0 1.06L9.06 8l3.22 3.22a.749.749 0 0 1 0 1.06.749.749 0 0 1-1.06 0L8 9.06l-3.22 3.22a.749.749 0 0 1-1.06 0 .749.749 0 0 1 0-1.06L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"></path></svg></label>
+</div>
+<nav class="offcanvas-links">
+<a class="btn btn-block" href="/">Tournaments</a>
+{{if shared "isAdmin"}}
+<a class="btn btn-block" href="/admin">Admin dashboard</a>
+<form method="POST" action="/logout">{{csrfField}}<button type="submit" class="btn btn-block">Sign out{{with shared "currentUserName"}} ({{.}}){{end}}</button></form>
+{{else}}
+<a class="btn btn-block" href="/login">Admin sign in</a>
+{{end}}
+</nav>
+</aside>
 </body>
 </html>{{end}}

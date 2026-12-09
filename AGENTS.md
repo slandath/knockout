@@ -77,6 +77,14 @@ including the clarification decisions accepted before the build.
   status tags use the local `.pill` class instead.
 - Icons: inline Octicon SVGs (Primer-native, no JS) for new work; the Material Symbols
   `.icon` font remains only on pre-existing buttons until migrated.
+- Navigation: every page renders the same navbar (brand + hamburger). The hamburger
+  toggles a right-side off-canvas panel via a pure-CSS checkbox hack (`#nav-toggle`);
+  all nav links (tournaments, admin dashboard, sign in/out) live in the panel, never
+  in the header.
+- Button colors are intentional: save/approve actions are green (`btn-primary`),
+  cancel/delete are red (`btn-danger`), and login/logout/page-navigation buttons are
+  neutral (plain `btn`, never green or red). Unclassed `<button>` elements fall back
+  to the neutral base style — green and red must always be an explicit choice.
 - Keep tests straightforward and focused on app behavior. Write HTTP feature tests
   (`client.Get`, `client.Post`, etc.) plus direct `actions` tests for the propagation
   core, and verify changes with real tests rather than throwaway scripts. The walkthrough
