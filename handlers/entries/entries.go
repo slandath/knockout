@@ -230,6 +230,27 @@ func BulkTemplate(r *web.Request) *web.Response {
 	return web.Attachment(name, bytes.NewReader(data))
 }
 
+type BulkGuidePage struct {
+	TournamentID   uuid.UUID
+	TournamentName string
+}
+
+func BulkGuide(r *web.Request) *web.Response {
+	tournament, err := actions.TournamentFromRouteID(r, "tournament")
+	if err != nil {
+		return web.Fail(err)
+	}
+	bracket, err := actions.LoadBracket(r, tournament)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.View("entries.bulk_guide", BulkGuidePage{
+		TournamentID:   tournament,
+		TournamentName: bracket.Tournament.Name,
+	})
+}
+
 func BulkConfirm(r *web.Request) *web.Response {
 	tournament, err := actions.TournamentFromRouteID(r, "tournament")
 	if err != nil {

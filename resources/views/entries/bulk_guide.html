@@ -1,0 +1,36 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Bulk upload format · Knockout"}}{{end}}
+
+{{define "content"}}
+<p class="crumb"><a class="btn btn-sm" href="{{route "admin.tournaments.show" "tournament" .TournamentID}}">{{.TournamentName}}</a></p>
+<h1>Bulk upload format</h1>
+<p>Upload a JSON object with a <code>results</code> array. Start from the
+<a class="btn btn-sm" href="{{route "admin.bulk.template" "tournament" .TournamentID}}">Download template</a>
+button — it is prefilled with this tournament's real IDs.</p>
+
+<h2>Fields</h2>
+<table class="entry-table">
+<thead><tr><th>Field</th><th>Required</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>results</code></td><td>yes</td><td>Array of per-match results. Must not be empty (max 256).</td></tr>
+<tr><td><code>results[].match_id</code></td><td>yes</td><td>UUID of the match, from the Match reference table. Each match at most once per upload.</td></tr>
+<tr><td><code>results[].winner_entrant_id</code></td><td>yes</td><td>UUID of the winner. Must be one of the match's two <em>current</em> occupants — the Match reference table shows them. Anything else is rejected.</td></tr>
+<tr><td><code>results[].score</code></td><td>no</td><td>Optional display string, plain text, max 7 characters (e.g. <code>3-1</code>). Omit it or leave it out when there is no score.</td></tr>
+<tr><td><code>_help</code></td><td>no</td><td>Free-text explanation carried by the template download. Ignored on upload.</td></tr>
+</tbody>
+</table>
+
+<h2>Rules</h2>
+<ul>
+<li>Matches with unfilled (TBD) slots cannot be decided — enter earlier rounds first, or omit those matches.</li>
+<li>The upload is atomic: either every result lands or none does. A single bad entry rejects the whole file with a per-item error.</li>
+<li>Nothing is applied until you preview and certify. Changing a decided match clears the dependent downstream results, and the preview lists exactly what will be cleared.</li>
+<li>Re-uploading the same winners and scores is a no-op.</li>
+</ul>
+
+<h2>Example</h2>
+<pre class="quiet">{"results": [
+  {"match_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "winner_entrant_id": "…", "score": "3-1"},
+]}</pre>
+{{end}}

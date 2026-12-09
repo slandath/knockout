@@ -116,6 +116,20 @@ func TestBulkTemplateDownload(t *testing.T) {
 	}
 }
 
+func TestBulkGuideRenders(t *testing.T) {
+	client, admin := adminClient(t)
+	client = client.ActingAs(admin)
+	tournament := createTournament(t, client, "A", "B", "C", "D")
+
+	client.Get("/admin/t/" + tournament.ID.String() + "/bulk/guide").AssertOK().
+		AssertSee("match_id").
+		AssertSee("winner_entrant_id").
+		AssertSee("atomic")
+
+	client2 := tests.New(t)
+	client2.Get("/admin/t/" + tournament.ID.String() + "/bulk/guide").AssertRedirect("/login")
+}
+
 func TestBulkTemplateRequiresAdmin(t *testing.T) {
 	client := tests.New(t)
 	tournament := createTournament(t, client, "A", "B", "C", "D")
