@@ -15,6 +15,9 @@ import (
 
 type applyState struct {
 	tournamentID uuid.UUID
+	tournament   models.Tournament
+	entrants     []models.Entrant
+	rounds       []models.Round
 	matches      map[uuid.UUID]*models.Match
 	slots        map[uuid.UUID]*models.Slot
 	slotsByMatch map[uuid.UUID][]*models.Slot
@@ -36,6 +39,7 @@ func loadApplyState(ctx context.Context, tournamentID uuid.UUID) (*applyState, e
 
 	entrants, err := model.Query[models.Entrant]().
 		WhereEq("tournament_id", tournamentID).
+		OrderBy("created_at").
 		Get(ctx)
 	if err != nil {
 		return nil, err
@@ -43,6 +47,7 @@ func loadApplyState(ctx context.Context, tournamentID uuid.UUID) (*applyState, e
 
 	rounds, err := model.Query[models.Round]().
 		WhereEq("tournament_id", tournamentID).
+		OrderBy("position").
 		Get(ctx)
 	if err != nil {
 		return nil, err
@@ -57,6 +62,9 @@ func loadApplyState(ctx context.Context, tournamentID uuid.UUID) (*applyState, e
 
 	st := &applyState{
 		tournamentID: tournament.ID,
+		tournament:   tournament,
+		entrants:     entrants,
+		rounds:       rounds,
 		matches:      map[uuid.UUID]*models.Match{},
 		slots:        map[uuid.UUID]*models.Slot{},
 		slotsByMatch: map[uuid.UUID][]*models.Slot{},
@@ -253,6 +261,43 @@ func (a *applier) voidResult(matchID uuid.UUID) {
 	}
 	delete(a.changedResults, matchID)
 	a.propagate(matchID, nil, &w)
+}
+
+func (a *applier) renderBracket() *Bracket {
+	st := a.st
+	slots := make([]models.Slot, 0, len(st.slots))
+	for _, s := range st.slots {
+		c := *s
+		if a.slotTouched[s.ID] {
+			c.EntrantID = a.slotEntrants[s.ID]
+		}
+		slots = append(slots, c)
+	}
+	results := make([]models.Result, 0, len(st.results)+len(a.newResults))
+	for matchID, res := range st.results {
+		if _, ok := a.clearedResults[matchID]; ok {
+			continue
+		}
+		c := *res
+		if values, ok := a.changedResults[matchID]; ok {
+			if w, ok := values["winner_entrant_id"].(uuid.UUID); ok {
+				c.WinnerEntrantID = w
+			}
+			if s, ok := values["score"].(*string); ok {
+				c.Score = s
+			}
+		}
+		results = append(results, c)
+	}
+	for _, res := range a.newResults {
+		results = append(results, *res)
+	}
+	matches := make([]models.Match, 0, len(st.matches))
+	for _, m := range st.matches {
+		matches = append(matches, *m)
+	}
+
+	return assembleBracket(st.tournament, st.entrants, st.rounds, matches, slots, results)
 }
 
 func (a *applier) applyOne(entry MatchEntry) error {

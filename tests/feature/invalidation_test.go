@@ -163,6 +163,75 @@ func TestScoreOnlyChangeVoidsNothing(t *testing.T) {
 	}
 }
 
+func TestPreviewRendersPendingWinnersAndPropagation(t *testing.T) {
+	client := tests.New(t)
+	tournament := createTournament(t, client, "A", "B", "C", "D")
+
+	bracket, err := actions.LoadBracket(client.Context(), tournament.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	round1 := roundMatchIDs(bracket, 1)
+	entries := []actions.MatchEntry{
+		{MatchID: round1[0].Match.ID, WinnerEntrantID: round1[0].Slots[0].Entrant.ID},
+		{MatchID: round1[1].Match.ID, WinnerEntrantID: round1[1].Slots[1].Entrant.ID},
+	}
+
+	preview, err := actions.PreviewEntries(client.Context(), tournament.ID, entries)
+	if err != nil {
+		t.Fatal(err)
+	}
+	finals := roundMatchIDs(preview.Bracket, 2)
+	if finals[0].Slots[0].EntrantName() != "A" || finals[0].Slots[1].EntrantName() != "D" {
+		t.Fatalf("preview final = %s vs %s, want A vs D",
+			finals[0].Slots[0].EntrantName(), finals[0].Slots[1].EntrantName())
+	}
+	if finals[0].Entered {
+		t.Fatal("preview must not mark the final as decided")
+	}
+	decided := roundMatchIDs(preview.Bracket, 1)
+	if decided[0].WinnerName() != "A" || decided[1].WinnerName() != "D" {
+		t.Fatal("preview must show the pending winners in round 1")
+	}
+
+	bracket, err = actions.LoadBracket(client.Context(), tournament.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bracket.Status != models.StatusSetup {
+		t.Fatalf("preview must not persist anything, status = %s", bracket.Status)
+	}
+}
+
+func TestPreviewChangeShowsVoidsAndRepropagation(t *testing.T) {
+	client := tests.New(t)
+	tournament := createTournament(t, client, "A", "B", "C", "D")
+
+	bracket, err := actions.LoadBracket(client.Context(), tournament.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bracket = decide(t, client, bracket, 1, []string{"A", "C"})
+	bracket = decide(t, client, bracket, 2, []string{"A"})
+
+	round1 := roundMatchIDs(bracket, 1)
+	changed := []actions.MatchEntry{{
+		MatchID:         round1[0].Match.ID,
+		WinnerEntrantID: round1[0].Slots[1].Entrant.ID,
+	}}
+	preview, err := actions.PreviewEntries(client.Context(), tournament.ID, changed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	finals := roundMatchIDs(preview.Bracket, 2)
+	if finals[0].Slots[0].EntrantName() != "B" {
+		t.Fatalf("preview final slot = %s, want B re-propagated", finals[0].Slots[0].EntrantName())
+	}
+	if finals[0].Entered {
+		t.Fatal("preview must show the voided final as undecided")
+	}
+}
+
 func TestUnfilledSlotBlocksEntry(t *testing.T) {
 	client := tests.New(t)
 	tournament := createTournament(t, client, "A", "B", "C", "D")

@@ -57,11 +57,6 @@ func LoadBracket(ctx context.Context, tournamentID uuid.UUID) (*Bracket, error) 
 	if err != nil {
 		return nil, err
 	}
-	byEntrant := make(map[uuid.UUID]models.Entrant, len(entrants))
-	for _, e := range entrants {
-		byEntrant[e.ID] = e
-	}
-
 	rounds, err := model.Query[models.Round]().
 		WhereEq("tournament_id", tournamentID).
 		OrderBy("position").
@@ -96,6 +91,15 @@ func LoadBracket(ctx context.Context, tournamentID uuid.UUID) (*Bracket, error) 
 		if err != nil {
 			return nil, err
 		}
+	}
+
+	return assembleBracket(tournament, entrants, rounds, matches, slots, results), nil
+}
+
+func assembleBracket(tournament models.Tournament, entrants []models.Entrant, rounds []models.Round, matches []models.Match, slots []models.Slot, results []models.Result) *Bracket {
+	byEntrant := make(map[uuid.UUID]models.Entrant, len(entrants))
+	for _, e := range entrants {
+		byEntrant[e.ID] = e
 	}
 
 	slotsByMatch := map[uuid.UUID][]models.Slot{}
@@ -178,7 +182,7 @@ func LoadBracket(ctx context.Context, tournamentID uuid.UUID) (*Bracket, error) 
 		}
 	}
 
-	return bracket, nil
+	return bracket
 }
 
 type MatchEntry struct {
@@ -354,6 +358,18 @@ func PreviewEntries(ctx context.Context, tournamentID uuid.UUID, entries []Match
 		preview.Impacts = append(preview.Impacts, impact)
 		preview.Total++
 	}
+
+	st, err := loadApplyState(ctx, tournamentID)
+	if err != nil {
+		return nil, err
+	}
+	dry := newApplier(st, nil)
+	for _, entry := range entries {
+		if err := dry.applyOne(entry); err != nil {
+			return nil, err
+		}
+	}
+	preview.Bracket = dry.renderBracket()
 
 	return preview, nil
 }
