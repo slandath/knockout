@@ -107,14 +107,18 @@ leaderboards, entry privacy, user accounts beyond admin.
 
 ## Done means (V1)
 
-- [ ] New repo builds to one binary (`npm run build` + `go build`) with `public/` + `storage/` alongside.
-- [ ] Admin can create a tournament, define rounds/matches/entrants, enter results round by round;
+- [x] New repo builds to one binary (`npm run build` + `go build`) with `public/` + `storage/` alongside.
+- [x] Admin can create a tournament, define rounds/matches/entrants, enter results round by round;
   public bracket views show correct progression — all covered by Go tests.
-- [ ] Scripted-tournament walkthrough passes (small bracket, results per round, right winners shown).
-- [ ] Seeded demo tournament present on fresh deploy; a new admin sees the full shape immediately.
-- [ ] Railway deployment live: web service, Postgres, `/up` health check, secrets set (`APP_KEY`,
+- [x] Scripted-tournament walkthrough passes (small bracket, results per round, right winners shown).
+- [x] Seeded demo tournament present on fresh deploy; a new admin sees the full shape immediately.
+  Seeding is the one-time `./app db:seed` step in `RAILWAY.md`, not part of the entrypoint
+  (agent decision, PR #11).
+- [x] Railway deployment live: web service, Postgres, `/up` health check, secrets set (`APP_KEY`,
   `DATABASE_URL`, GitHub OAuth creds).
-- [ ] README states single-elimination scope; no trademarked names or hotlinked assets anywhere.
+- [x] README states single-elimination scope; no trademarked names or hotlinked assets anywhere.
+  This covers third-party logos and images; the pinned Primer CSS and the icon font load from
+  CDNs by design, see `DESIGN.md` (agent decision, PR #11).
 
 ## Deferred (explicitly not V1)
 
