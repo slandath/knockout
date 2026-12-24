@@ -5,8 +5,9 @@
 Knockout is a generic single-elimination bracket results engine in Laravel Go, with a
 server-rendered bracket display (semantic HTML + CSS, no JavaScript framework), admin
 result entry, and public viewing. No Bracketry, no sport-specific modeling, no JSON API
-in V1. The build contract is `specs/active.md` (currently `specs/knockout.md`),
-including the clarification decisions accepted before the build.
+in V1. The build contract is `specs/active.md` (currently `specs/pickem.md`, the optional
+pick'em layer). `specs/knockout.md` still governs the V1 engine, including the clarification
+decisions accepted before the build.
 
 ## Project Layout
 
@@ -67,8 +68,10 @@ including the clarification decisions accepted before the build.
   (`client.Get`, `client.Post`, etc.) plus direct `actions` tests for the propagation
   core, and verify changes with real tests rather than throwaway scripts. The walkthrough
   test must stay green: it is the automated acceptance script.
-- Auth is admin-only (single admin, GitHub login, everything else public). Never
-  auto-create accounts; unknown verified emails are refused at the callback.
+- Viewing is public and needs no account. There is a single admin, who signs in with GitHub.
+  Optional player sign-in (GitHub and Discord only) may auto-create accounts, but only as
+  `specs/pickem.md` describes and never with admin rights. Until that sign-in ships, unknown
+  accounts are still refused at the callback.
 
 ## Design Language
 
