@@ -16,6 +16,7 @@ tournament without it unchanged.
 3. Player sign-in is GitHub and Discord only.
 4. This changes V1's admin-only sign-in rule. Player accounts may be created automatically.
 5. One entry per person is an honor system.
+6. Unfinished entries don't score. They get their own status instead.
 
 The rest of this spec is proposed detail. The choices most worth the owner's attention are under
 "Defaults to confirm".
@@ -53,9 +54,10 @@ Each step ships separately. Step 1's schema already allows an entry to have no a
    picks were cleared.
 9. The server checks every pick: the entrant must be one the player's own bracket puts in that match.
    The lock is checked on the server in the same transaction as the save.
-10. Unfinished entries can be saved, and the page shows how many picks are missing. At lock an
-    unfinished entry still scores for the picks it has. An entry with no picks is left off the
-    leaderboard.
+10. Unfinished entries can be saved until the lock. The entry page shows its status (`Incomplete` or
+    `Complete`), how many picks are missing, and a warning that an incomplete entry is forfeited at
+    the lock. An entry that isn't complete at the lock becomes `Forfeited`: it never scores and
+    can't be finished later (owner decision, 2026-12-24).
 
 ### Scoring and visibility
 
@@ -63,7 +65,8 @@ Each step ships separately. Step 1's schema already allows an entry to have no a
 12. Scores are calculated from picks and current results and never stored, so corrected or voided
     results update the standings automatically.
 13. The leaderboard sorts by points, then by number of correct picks. Entries still level share a
-    rank (1, 1, 3).
+    rank (1, 1, 3). Forfeited entries are listed below the ranked ones with a `Forfeited` tag and no
+    rank or points.
 14. Before the lock, the public sees only how many entries there are. The admin sees names and how
     complete each entry is, but not the picks. After the lock, the leaderboard and every entry's
     picks are public.
@@ -98,7 +101,7 @@ Each step ships separately. Step 1's schema already allows an entry to have no a
 
 - Points double each round: 1, 2, 4, 8, 16, 32, 64. The admin can change them until the lock.
 - The time zone defaults to `America/New_York`.
-- Unfinished entries still score (rule 10).
+- The status for unfinished entries is called `Forfeited` (rule 10).
 - Ties share a rank, with no final-score tiebreaker (rule 13).
 - Demo Cup gains a few sample entries, so a new admin sees a finished leaderboard.
 
@@ -135,6 +138,8 @@ Each step ships separately. Step 1's schema already allows an entry to have no a
 - [ ] A scripted pool test passes: open a pool on an 8-entrant tournament, join three players, make
   picks, lock, enter results round by round, and check the leaderboard after each round.
 - [ ] Correcting a result changes the standings to match.
+- [ ] Tests show that an entry left incomplete at the lock, including one with no picks and one made
+  incomplete by a changed earlier pick, is forfeited and has no rank or points.
 - [ ] Tests cover late saves, picks the player's bracket doesn't allow, clearing of dependent picks,
   results blocked while picks are open (manual and bulk), and the fixed field.
 - [ ] Tests show that picks are not visible to the public or the admin before the lock, and that a
