@@ -1,7 +1,6 @@
 # Pick'em layer: brackets predicted by players, scored from results
 
-**Status:** Proposed (2026-12-24). Awaiting owner acceptance. Nothing here is built until it is
-accepted and `active.md` points to it.
+**Status:** Accepted (owner, 2026-12-24).
 
 ## Goal
 
@@ -18,8 +17,7 @@ tournament without it unchanged.
 5. One entry per person is an honor system.
 6. Unfinished entries don't score. They get their own status instead.
 
-The rest of this spec is proposed detail. The choices most worth the owner's attention are under
-"Defaults to confirm".
+The owner accepted the rest of this spec, including the defaults below, on the same date.
 
 ## Delivery
 
@@ -97,7 +95,7 @@ Each step ships separately. Step 1's schema already allows an entry to have no a
     sign-in never matches the admin by email.
 26. A provider's button appears only when its credentials are set.
 
-## Defaults to confirm
+## Defaults
 
 - Points double each round: 1, 2, 4, 8, 16, 32, 64. The admin can change them until the lock.
 - The time zone defaults to `America/New_York`.
