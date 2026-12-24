@@ -45,12 +45,12 @@ go test ./...
 
 ## Deploy
 
-See [RAILWAY.md](/Users/tomslanda/Projects/repos/knockout/RAILWAY.md). One
+See [RAILWAY.md](RAILWAY.md). One
 image, one web service, one Postgres plugin. The entrypoint runs
 `./app migrate --force` before serving.
 
 ## Spec
 
 The build contract lives in
-[specs/knockout.md](/Users/tomslanda/Projects/repos/knockout/specs/knockout.md),
+[specs/knockout.md](specs/knockout.md),
 including the clarification decisions accepted before the build.
