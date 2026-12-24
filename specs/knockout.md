@@ -40,6 +40,7 @@ on Railway. Gamification (entries, picks, scoring, prediction UI) is a later lay
 9. **No picks in V1** (see non-goals); gamification is a later layer on this engine.
 10. **V1 data core:** tournaments → rounds → matches → 2 slots → results, plus admin entry.
 11. **V1 auth:** admin-only — GitHub via `auth/social`, admin flag, everything else public.
+    Changed after V1 by `specs/pickem.md`: optional player sign-in (owner decision, 2026-12-24).
 12. **V1 scope:** through live Railway deploy (web service + Postgres, `/up` health check,
     `migrate --force`). V1 must be usable for a real tournament.
 13. **V1 verification:** Go test suite (CRUD, progression logic, admin gating, public views) + an
@@ -130,7 +131,8 @@ leaderboards, entry privacy, user accounts beyond admin.
 
 ## Framework findings (verified against go-framework docs, shared with other specs)
 
-- `auth/social` supports GitHub (+ Google, Microsoft); anything else 404s.
+- `auth/social` supports GitHub (+ Google, Microsoft); anything else 404s unless the app adds it as
+  an `OAuth2` provider (verified in v0.1.2).
 - Sessions, encrypted cookies, CSRF, validation, `/up` health route are primitives.
 - Authorization = abilities/policies (needed at gamification time, not V1 beyond the admin flag).
 
@@ -153,7 +155,7 @@ Recorded from Q&A before build. These refine the settled decisions above.
 13. **Audit:** each result records who entered it and when, visible to the admin. Full per-match change history is kept (negligible size at V1 scale; cap later if ever needed).
 14. **Deletes:** soft-deletes only, hidden from public but recoverable. Applies to tournaments including ones with results and to the demo seed.
 15. **Seeded demo:** small completed example (e.g. 8 entrants, all results filled) showing the full shape. Deletable/resettable by the admin.
-16. **Auth:** exactly one admin in V1, set via manual database update. GitHub login is admin-only; everyone else browses logged-out and public.
+16. **Auth:** exactly one admin in V1, set via manual database update. GitHub login is admin-only; everyone else browses logged-out and public. Changed after V1 by `specs/pickem.md`: players may optionally sign in with GitHub or Discord (owner decision, 2026-12-24).
 17. **API:** no JSON API in V1. Server-rendered pages with form posts only (bulk upload sends JSON inside a form post).
 18. **Public surface:** public homepage listing all tournaments plus one shareable bracket view per tournament.
 19. **Verification:** Go test suite plus an automated scripted-tournament walkthrough script (not a manual checklist).
