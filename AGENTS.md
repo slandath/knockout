@@ -1,3 +1,5 @@
+> House rules, file template, and project layout contract: [ORGANIZATION.md](/Users/tomslanda/Projects/ORGANIZATION.md)
+
 # Knockout
 
 Knockout is a generic single-elimination bracket results engine in Laravel Go, with a
@@ -61,36 +63,16 @@ including the clarification decisions accepted before the build.
   functions, and shallow structure over layers of indirection. Use comments sparingly —
   only for a non-obvious *why*, never to narrate what the code does.
 
-## Design Language
-
-- Primer CSS ([pinned build](https://unpkg.com/@primer/css@22.3.3/dist/primer.css), loaded in
-  `resources/views/layout.html`) is the design language. Prefer its components over
-  hand-written CSS: `Box`/`Box-header`/`Box-body` for sections, `btn`/`btn-primary`/
-  `btn-danger` for buttons, `form-control`/`form-select` for inputs, `flash` for banners.
-- New hand-written CSS in `resources/css/app.css` is limited to what Primer cannot do:
-  the bracket renderer (fixed card geometry, pseudo-element connectors), the native
-  `<details>` disclosure wiring, and `.pill` status tags. Keep those blocks commented
-  with their rationale.
-- Primer v22 gotchas, verified against the pinned build: theme attributes are required
-  on `<html>` (`data-color-mode="light" data-light-theme="light" data-dark-theme="dark"`)
-  or component colors silently do not apply; colored `Label`s were removed upstream, so
-  status tags use the local `.pill` class instead.
-- Icons: inline Octicon SVGs (Primer-native, no JS) for new work; the Material Symbols
-  `.icon` font remains only on pre-existing buttons until migrated.
-- Navigation: every page renders the same navbar (brand + hamburger). The hamburger
-  toggles a right-side off-canvas panel via a pure-CSS checkbox hack (`#nav-toggle`);
-  all nav links (tournaments, admin dashboard, sign in/out) live in the panel, never
-  in the header.
-- Button colors are intentional: save/approve actions are green (`btn-primary`),
-  cancel/delete are red (`btn-danger`), and login/logout/page-navigation buttons are
-  neutral (plain `btn`, never green or red). Unclassed `<button>` elements fall back
-  to the neutral base style — green and red must always be an explicit choice.
 - Keep tests straightforward and focused on app behavior. Write HTTP feature tests
   (`client.Get`, `client.Post`, etc.) plus direct `actions` tests for the propagation
   core, and verify changes with real tests rather than throwaway scripts. The walkthrough
   test must stay green: it is the automated acceptance script.
 - Auth is admin-only (single admin, GitHub login, everything else public). Never
   auto-create accounts; unknown verified emails are refused at the callback.
+
+## Design Language
+
+- Primer CSS design system — see [DESIGN.md](DESIGN.md) for components, custom-CSS limits, gotchas, icons, and nav/button rules.
 
 ## Pull Requests
 
@@ -106,7 +88,7 @@ Every change follows `specs/agent-pr-workflow.md`, whichever spec is active:
 
 ## Specs
 
-- Specs live in `specs/<feature>.md` (see [knockout.md](/Users/tomslanda/Projects/repos/knockout/specs/knockout.md)). `specs/active.md` names the governing spec and is source of truth for scope and acceptance.
+- Specs live in `specs/<feature>.md` (see [knockout.md](specs/knockout.md)). `specs/active.md` names the governing spec and is source of truth for scope and acceptance.
 - Read `specs/active.md` first. Implement exactly what it points to; on conflict, the active spec wins over chat and prior code.
 - Small scope changes inside an accepted spec (clarification, edge case, small UI tweak) are yours: edit the spec, mark the line "agent decision, PR #n", and list it in the PR. Bigger ones need owner approval (`specs/agent-pr-workflow.md`, step 9). No build starts without an active spec.
 
