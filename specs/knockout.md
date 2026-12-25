@@ -140,7 +140,7 @@ leaderboards, entry privacy, user accounts beyond admin.
 
 Recorded from Q&A before build. These refine the settled decisions above.
 
-1. **Entrants:** separate table with UUID primary key, name-only (no seeds). Display alias is changeable at any time; renames propagate to all rounds.
+1. **Entrants:** separate table with UUID primary key, name-only (no seeds; changed after V1 by `specs/seeds.md`, which adds optional seeds outside the entrants table). Display alias is changeable at any time; renames propagate to all rounds.
 2. **IDs:** UUID primary keys on every table (unguessable public URLs, stable IDs for the later gamification layer).
 3. **Bracket creation:** tournament creation generates the full pre-linked match tree from the entrant count. Admin only names entrants into round-one slots. No manual match wiring.
 4. **Sizes:** standard single-elimination sizes only (2, 4, 8, 16, 32, 64, 128). Max 128 entrants. Anything else rejected at creation.
