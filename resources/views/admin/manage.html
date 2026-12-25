@@ -7,14 +7,22 @@
 <h1>{{.Bracket.Tournament.Name}}</h1>
 <p><span class="pill">{{.Bracket.StatusLabel}}</span>
 {{with .Bracket.Champion}}<span class="champion">Champion: {{.Name}}</span>{{end}}</p>
-{{if eq (print .Bracket.Status) "setup"}}
+{{if eq .Pool.State "open"}}
+<p class="flash">Picks are open until {{.Pool.LocksAt}}. Results and placements are closed until picks lock.</p>
+{{else if and .Pool.FieldFixed (eq (print .Bracket.Status) "setup")}}
+<p class="flash">Placements are fixed by the pick'em pool. Entrants can still be renamed.</p>
+{{else if eq (print .Bracket.Status) "setup"}}
 <p class="flash">Placements are editable. Once the first result is saved, placements lock.</p>
 {{else}}
 <p class="flash">Placements are locked. Changes go through result entry with preview and confirmation.</p>
 {{end}}
-{{with .FormError}}<p class="flash flash-error">{{.}}</p>{{end}}
+{{with .FormError}}<p class="form-error">{{.}}</p>{{end}}
+
+{{with .Notice}}<p class="notice">{{.}}<br><input class="form-control width-full" aria-label="Private link" readonly value="{{route "pools.entry" "token" $.EntryLink}}"></p>{{end}}
 
 {{template "tournaments.bracket" .Bracket}}
+
+{{template "pools.admin" .}}
 
 {{if .Bracket.CurrentRound}}
 <h2>Enter results</h2>
@@ -52,7 +60,7 @@
 {{end}}
 </tbody>
 </table>
-<p><button class="btn btn-primary" type="submit">Preview round results</button></p>
+{{if eq $.Pool.State "open"}}<p class="quiet">Results open when picks lock.</p>{{else}}<p><button class="btn btn-primary" type="submit">Preview round results</button></p>{{end}}
 </form>
 <form method="POST" action="{{route "admin.rounds.update" "tournament" $.Bracket.Tournament.ID "round" $round.ID}}">
 {{csrfField}}
@@ -101,7 +109,7 @@
 {{end}}
 
 <details class="task Box mb-3" data-task="entrants"{{if eq (print .Bracket.Status) "setup"}} open{{end}}>
-<summary class="Box-header"><svg class="chev octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"></path></svg><span>Entrants</span>{{if eq (print .Bracket.Status) "setup"}} <span class="pill">placements editable</span>{{end}}</summary>
+<summary class="Box-header"><svg class="chev octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"></path></svg><span>Entrants</span>{{if and (eq (print .Bracket.Status) "setup") (not .Pool.FieldFixed)}} <span class="pill">placements editable</span>{{end}}</summary>
 <div class="Box-body">
 <form method="POST" action="{{route "admin.entrants.update" "tournament" .Bracket.Tournament.ID}}">
 {{csrfField}}
@@ -113,7 +121,7 @@
 {{end}}
 </tbody>
 </table>
-{{if eq (print .Bracket.Status) "setup"}}
+{{if and (eq (print .Bracket.Status) "setup") (not .Pool.FieldFixed)}}
 {{$bracket := .Bracket}}
 <h3>First-round placements</h3>
 <table class="entry-table">
@@ -158,7 +166,7 @@
 <p><label>JSON<br><textarea class="form-control" name="payload" rows="6"></textarea></label></p>
 <p><label>Or JSON file<br><input type="file" name="payload_file" accept=".json,application/json"></label></p>
 <p><a class="btn" href="{{route "admin.bulk.template" "tournament" .Bracket.Tournament.ID}}">Download template</a> <a class="btn" href="{{route "admin.bulk.guide" "tournament" .Bracket.Tournament.ID}}">Format guide</a></p>
-<p><button class="btn btn-primary" type="submit">Preview bulk upload</button></p>
+{{if eq .Pool.State "open"}}<p class="quiet">Results open when picks lock.</p>{{else}}<p><button class="btn btn-primary" type="submit">Preview bulk upload</button></p>{{end}}
 </form>
 </div>
 </details>

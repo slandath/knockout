@@ -1,0 +1,24 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head (print "Leaderboard · " .Board.Tournament.Name " · Knockout")}}{{end}}
+
+{{define "content"}}
+{{$id := .Board.Tournament.ID}}
+<p class="crumb"><a class="btn btn-sm" href="{{route "tournaments.show" "tournament" $id}}">{{.Board.Tournament.Name}}</a></p>
+<h1>Leaderboard</h1>
+{{if or .Board.Ranked .Board.Forfeited}}
+<table class="entry-table">
+<thead><tr><th>Rank</th><th>Name</th><th>Points</th><th>Correct</th></tr></thead>
+<tbody>
+{{range .Board.Ranked}}
+<tr><td>{{.Rank}}</td><td><a href="{{route "pools.entries.show" "tournament" $id "entry" .ID}}">{{.Name}}</a></td><td>{{.Points}}</td><td>{{.Correct}}</td></tr>
+{{end}}
+{{range .Board.Forfeited}}
+<tr><td>–</td><td><a href="{{route "pools.entries.show" "tournament" $id "entry" .ID}}">{{.Name}}</a> <span class="pill">Forfeited</span></td><td>–</td><td>–</td></tr>
+{{end}}
+</tbody>
+</table>
+{{else}}
+<p>Nobody entered before picks locked.</p>
+{{end}}
+{{end}}

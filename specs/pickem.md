@@ -38,6 +38,9 @@ Each step ships separately. Step 1's schema already allows an entry to have no a
    because picks refer to entrant IDs.
 3. Turning the pool off hides its pages and keeps its data. Entrants can move again only if the
    pool has no entries. Removed entries don't count.
+   A pool with entries comes back with the same settings. If results were entered while it was off,
+   it comes back locked. A pool with no entries is opened afresh, with a new lock time (agent
+   decision, PR #14).
 4. Results, manual or bulk, can't be entered while picks are open. The admin can lock early.
 5. The lock time can change until it passes. Once locked, a pool never reopens, because everyone's
    picks have become visible.
@@ -132,17 +135,17 @@ Each step ships separately. Step 1's schema already allows an entry to have no a
 
 ### Step 1
 
-- [ ] A tournament without a pool behaves as before, and the V1 walkthrough test still passes.
-- [ ] A scripted pool test passes: open a pool on an 8-entrant tournament, join three players, make
+- [x] A tournament without a pool behaves as before, and the V1 walkthrough test still passes.
+- [x] A scripted pool test passes: open a pool on an 8-entrant tournament, join three players, make
   picks, lock, enter results round by round, and check the leaderboard after each round.
-- [ ] Correcting a result changes the standings to match.
-- [ ] Tests show that an entry left incomplete at the lock, including one with no picks and one made
+- [x] Correcting a result changes the standings to match.
+- [x] Tests show that an entry left incomplete at the lock, including one with no picks and one made
   incomplete by a changed earlier pick, is forfeited and has no rank or points.
-- [ ] Tests cover late saves, picks the player's bracket doesn't allow, clearing of dependent picks,
+- [x] Tests cover late saves, picks the player's bracket doesn't allow, clearing of dependent picks,
   results blocked while picks are open (manual and bulk), and the fixed field.
-- [ ] Tests show that picks are not visible to the public or the admin before the lock, and that a
+- [x] Tests show that picks are not visible to the public or the admin before the lock, and that a
   replaced link stops working.
-- [ ] A 64-entrant bracket can be filled in on a phone-width screen without JavaScript.
+- [x] A 64-entrant bracket can be filled in on a phone-width screen without JavaScript.
 
 ### Step 2
 

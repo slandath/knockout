@@ -90,6 +90,12 @@ func ReassignSlots(ctx context.Context, tournamentID uuid.UUID, assignments map[
 	}
 
 	return db.Transaction(ctx, func(ctx context.Context) error {
+		if err := lockTournament(ctx, tournamentID); err != nil {
+			return err
+		}
+		if err := ensureFieldEditable(ctx, tournamentID); err != nil {
+			return err
+		}
 		st, err := loadApplyState(ctx, tournamentID)
 		if err != nil {
 			return err

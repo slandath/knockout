@@ -94,23 +94,18 @@ func DashboardWithError(r *web.Request, message string) *web.Response {
 	}{page, message}).WithStatus(422)
 }
 
-type ManagePage struct {
-	Bracket   *actions.Bracket
-	History   []actions.HistoryEntry
-	FormError string
-}
-
 func managePage(r *web.Request, formError string) *web.Response {
-	bracket, err := actions.BracketFromRoute(r, "tournament")
+	tournament, err := actions.TournamentFromRouteID(r, "tournament")
 	if err != nil {
 		return web.Fail(err)
 	}
-	history, err := actions.TournamentHistory(r, bracket.Tournament.ID)
+	page, err := actions.LoadManagePage(r, tournament)
 	if err != nil {
 		return web.Fail(err)
 	}
+	page.FormError = formError
 
-	res := web.View("admin.manage", ManagePage{Bracket: bracket, History: history, FormError: formError})
+	res := web.View("admin.manage", page)
 	if formError != "" {
 		return res.WithStatus(422)
 	}

@@ -8,5 +8,20 @@
 {{with .Bracket.Tournament.Description}}<p class="description">{{.}}</p>{{end}}
 <p><span class="status status-{{.Bracket.Status}}">{{.Bracket.StatusLabel}}</span>
 {{with .Bracket.Champion}}<span class="champion">Champion: {{.Name}}</span>{{end}}</p>
+{{if eq .Pool.State "open"}}
+<section class="pool-panel">
+<h2>Pick'em</h2>
+<p>Predict every match before picks lock on <strong>{{.Pool.LocksAt}}</strong>. {{.Pool.EntryCount}} {{if eq .Pool.EntryCount 1}}entry{{else}}entries{{end}} so far.</p>
+{{with .JoinError}}<p class="form-error" role="alert">{{.}}</p>{{end}}
+<form method="POST" action="{{route "pools.join" "tournament" .Bracket.Tournament.ID}}">
+{{csrfField}}
+<p><label>Display name<br><input class="form-control" name="name" value="{{.JoinName}}" maxlength="40" required autocomplete="nickname"></label></p>
+<p class="quiet">You'll get a private link to your bracket. No account needed. Your name and picks become public when picks lock.</p>
+<p><button class="btn btn-primary" type="submit">Join and make picks</button></p>
+</form>
+</section>
+{{else if eq .Pool.State "locked"}}
+<p><a class="btn" href="{{route "pools.leaderboard" "tournament" .Bracket.Tournament.ID}}">Pick'em leaderboard</a> <span class="quiet">Picks locked {{.Pool.LocksAt}}.</span></p>
+{{end}}
 {{template "tournaments.bracket" .Bracket}}
 {{end}}

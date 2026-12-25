@@ -1,0 +1,69 @@
+{{$id := .Bracket.Tournament.ID}}
+{{$pool := .Pool}}
+{{$setup := eq (print .Bracket.Status) "setup"}}
+<details class="task Box mb-3" data-task="pool">
+<summary class="Box-header"><svg class="chev octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"></path></svg><span>Pick'em</span> <span class="pill">{{$pool.State}}</span></summary>
+<div class="Box-body">
+{{if eq $pool.State "off"}}
+{{if $pool.Entries}}
+<p>Pick'em is off and its pages are hidden. The {{len $pool.Entries}} saved {{if eq (len $pool.Entries) 1}}entry is{{else}}entries are{{end}} kept.{{if not $setup}} Picks will be locked when you turn it back on, because results have been entered.{{end}}</p>
+<form method="POST" action="{{route "admin.pool.open" "tournament" $id}}">
+{{csrfField}}
+<p><button class="btn btn-primary" type="submit">Turn pick'em back on</button></p>
+</form>
+{{else if $setup}}
+<p>Let people predict this bracket. Opening picks fixes the first-round placements, and results can't be entered until picks lock.</p>
+<form method="POST" action="{{route "admin.pool.open" "tournament" $id}}">
+{{csrfField}}
+{{template "pools.settings" $pool}}
+<p><button class="btn btn-primary" type="submit">Open picks</button></p>
+</form>
+{{else}}
+<p>Pick'em can only be turned on before the first result is entered.</p>
+{{end}}
+{{else}}
+{{if eq $pool.State "open"}}
+<p>Picks lock on <strong>{{$pool.LocksAt}}</strong>. Nobody, including you, can see picks here until then.</p>
+<form method="POST" action="{{route "admin.pool.update" "tournament" $id}}">
+{{csrfField}}
+{{template "pools.settings" $pool}}
+<p><button class="btn btn-primary" type="submit">Save pick'em settings</button></p>
+</form>
+<form method="POST" action="{{route "admin.pool.lock" "tournament" $id}}">
+{{csrfField}}
+<p><button class="btn btn-danger" type="submit">Lock picks now</button> <span class="quiet">This can't be undone. Unfinished entries are forfeited.</span></p>
+</form>
+{{else}}
+<p>Picks locked on <strong>{{$pool.LocksAt}}</strong>. <a href="{{route "pools.leaderboard" "tournament" $id}}">Leaderboard</a></p>
+{{end}}
+<form method="POST" action="{{route "admin.pool.close" "tournament" $id}}">
+{{csrfField}}
+<p><button class="btn btn-danger" type="submit">Turn pick'em off</button> <span class="quiet">Hides its pages and keeps its entries.</span></p>
+</form>
+{{end}}
+
+{{if $pool.Entries}}
+<h3>Entries ({{len $pool.Entries}})</h3>
+<div class="table-scroll">
+<table class="entry-table">
+<thead><tr><th>Name</th><th>Picks</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>
+{{range $pool.Entries}}
+<tr>
+<td><form class="d-flex" method="POST" action="{{route "admin.pool.entries.rename" "tournament" $id "entry" .ID}}">{{csrfField}}<input class="form-control mr-2" name="name" value="{{.Name}}" maxlength="40" required aria-label="Entry name"><button class="btn btn-sm" type="submit">Rename</button></form></td>
+<td>{{.Picked}} of {{.Total}}</td>
+<td><span class="pill">{{if .Complete}}Complete{{else if eq $pool.State "locked"}}Forfeited{{else}}Incomplete{{end}}</span></td>
+<td>
+<div class="d-flex">
+{{if eq $pool.State "open"}}<form class="mr-2" method="POST" action="{{route "admin.pool.entries.link" "tournament" $id "entry" .ID}}">{{csrfField}}<button class="btn btn-sm" type="submit">New link</button></form>{{end}}
+<form method="POST" action="{{route "admin.pool.entries.remove" "tournament" $id "entry" .ID}}">{{csrfField}}<button class="btn btn-sm btn-danger" type="submit">Remove</button></form>
+</div>
+</td>
+</tr>
+{{end}}
+</tbody>
+</table>
+</div>
+{{end}}
+</div>
+</details>

@@ -423,6 +423,12 @@ func TournamentHistory(ctx context.Context, tournamentID uuid.UUID) ([]HistoryEn
 func ApplyEntries(ctx context.Context, tournamentID uuid.UUID, entries []MatchEntry, enteredBy *uuid.UUID) (*Bracket, error) {
 	ordered := append([]MatchEntry{}, entries...)
 	return db.TransactionValue(ctx, func(ctx context.Context) (*Bracket, error) {
+		if err := lockTournament(ctx, tournamentID); err != nil {
+			return nil, err
+		}
+		if err := ensurePicksClosed(ctx, tournamentID); err != nil {
+			return nil, err
+		}
 		st, err := loadApplyState(ctx, tournamentID)
 		if err != nil {
 			return nil, err

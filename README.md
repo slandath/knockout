@@ -5,8 +5,8 @@ server-rendered bracket display, admin result entry, and public viewing.
 Basketball is the first use case, but the schema stays sport-neutral
 (a name slot, never a team-with-a-logo or a rated player).
 
-Gamification (entries, picks, scoring, leaderboards, prediction UI) is a
-later layer on this engine, not V1.
+Pick'em (entries, picks, scoring, leaderboards) is an optional layer on this
+engine, not part of V1.
 
 ## Scope (V1)
 
@@ -21,6 +21,17 @@ later layer on this engine, not V1.
 - Seeded demo tournament ("Demo Cup") showing the full shape.
 - Admin-only GitHub login (single admin, set via a manual database
   update). Everything else is public and logged-out.
+
+## Pick'em layer
+
+An optional layer, switched on per tournament from its manage page before the
+first result:
+
+- Players join with a display name and get a private link. No account needed.
+- They predict the whole bracket, one round at a time, until picks lock.
+- Results stay closed while picks are open. After the lock, every entry and
+  the leaderboard are public, and scores follow the current results.
+- Entries left unfinished at the lock are forfeited.
 
 ## Run it
 
@@ -53,4 +64,5 @@ image, one web service, one Postgres plugin. The entrypoint runs
 
 The build contract lives in
 [specs/knockout.md](specs/knockout.md),
-including the clarification decisions accepted before the build.
+including the clarification decisions accepted before the build. The pick'em
+layer is specified in [specs/pickem.md](specs/pickem.md).

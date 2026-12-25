@@ -312,6 +312,9 @@ func sameScore(a, b *string) bool {
 }
 
 func PreviewEntries(ctx context.Context, tournamentID uuid.UUID, entries []MatchEntry) (*EntryPreview, error) {
+	if err := ensurePicksClosed(ctx, tournamentID); err != nil {
+		return nil, err
+	}
 	bracket, err := LoadBracket(ctx, tournamentID)
 	if err != nil {
 		return nil, err
