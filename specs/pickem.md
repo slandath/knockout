@@ -70,7 +70,8 @@ Each step ships separately. Step 1's schema already allows an entry to have no a
     rank or points.
 14. Before the lock, the public sees only how many entries there are. The admin sees names and how
     complete each entry is, but not the picks. After the lock, the leaderboard and every entry's
-    picks are public.
+    picks are public. The manage page then lists ranks and scores too, and names the winner (or
+    joint winners) once the tournament is completed (owner request, 2026-12-24).
 
 ### Private links
 

@@ -376,10 +376,8 @@ type PoolRoundSetting struct {
 }
 
 type PoolAdminEntry struct {
-	ID     uuid.UUID
-	Name   string
-	Picked int
-	Total  int
+	Standing
+	Total int
 }
 
 func (e PoolAdminEntry) Complete() bool { return e.Picked == e.Total }
@@ -394,6 +392,9 @@ type PoolAdmin struct {
 	TimeZones    []string
 	Rounds       []PoolRoundSetting
 	Entries      []PoolAdminEntry
+	// Winner names whoever finished first, once the tournament is completed.
+	Winner       string
+	WinnerPoints int
 }
 
 func LoadPoolAdmin(ctx context.Context, bracket *Bracket) (PoolAdmin, error) {
@@ -418,8 +419,15 @@ func LoadPoolAdmin(ctx context.Context, bracket *Bracket) (PoolAdmin, error) {
 		if err != nil {
 			return PoolAdmin{}, err
 		}
+		if admin.State == PoolLocked {
+			ranked, forfeited := rankStandings(standings, bracket.matchCount())
+			if bracket.Status == models.StatusCompleted {
+				admin.Winner, admin.WinnerPoints = poolWinner(ranked)
+			}
+			standings = append(ranked, forfeited...)
+		}
 		for _, s := range standings {
-			admin.Entries = append(admin.Entries, PoolAdminEntry{ID: s.ID, Name: s.Name, Picked: s.Picked, Total: bracket.matchCount()})
+			admin.Entries = append(admin.Entries, PoolAdminEntry{Standing: s, Total: bracket.matchCount()})
 		}
 		admin.EntryCount = len(admin.Entries)
 	}
@@ -433,6 +441,18 @@ func LoadPoolAdmin(ctx context.Context, bracket *Bracket) (PoolAdmin, error) {
 	}
 
 	return admin, nil
+}
+
+func poolWinner(ranked []Standing) (names string, points int) {
+	var winners []string
+	for _, s := range ranked {
+		if s.Rank == 1 {
+			winners = append(winners, s.Name)
+			points = s.Points
+		}
+	}
+
+	return strings.Join(winners, ", "), points
 }
 
 func loadRoundPoints(ctx context.Context, poolID uuid.UUID) (map[uuid.UUID]int, error) {

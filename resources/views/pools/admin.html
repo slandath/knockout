@@ -2,7 +2,7 @@
 {{$pool := .Pool}}
 {{$setup := eq (print .Bracket.Status) "setup"}}
 <details class="task Box mb-3" data-task="pool">
-<summary class="Box-header"><svg class="chev octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"></path></svg><span>Pick'em</span> <span class="pill">{{$pool.State}}</span></summary>
+<summary class="Box-header"><svg class="chev octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"></path></svg><span>Pick'em</span> <span class="pill">{{$pool.State}}</span>{{with $pool.Winner}} <span class="champion">Winner: {{.}} · {{$pool.WinnerPoints}} {{if eq $pool.WinnerPoints 1}}point{{else}}points{{end}}</span>{{end}}</summary>
 <div class="Box-body">
 {{if eq $pool.State "off"}}
 {{if $pool.Entries}}
@@ -46,10 +46,11 @@
 <h3>Entries ({{len $pool.Entries}})</h3>
 <div class="table-scroll">
 <table class="entry-table">
-<thead><tr><th>Name</th><th>Picks</th><th>Status</th><th>Actions</th></tr></thead>
+<thead><tr>{{if eq $pool.State "locked"}}<th>Rank</th><th>Points</th><th>Correct</th>{{end}}<th>Name</th><th>Picks</th><th>Status</th><th>Actions</th></tr></thead>
 <tbody>
 {{range $pool.Entries}}
 <tr>
+{{if eq $pool.State "locked"}}{{if .Forfeited}}<td>–</td><td>–</td><td>–</td>{{else}}<td>{{.Rank}}</td><td><strong>{{.Points}}</strong></td><td>{{.Correct}}</td>{{end}}{{end}}
 <td><form class="d-flex" method="POST" action="{{route "admin.pool.entries.rename" "tournament" $id "entry" .ID}}">{{csrfField}}<input class="form-control mr-2" name="name" value="{{.Name}}" maxlength="40" required aria-label="Entry name"><button class="btn btn-sm" type="submit">Rename</button></form></td>
 <td>{{.Picked}} of {{.Total}}</td>
 <td><span class="pill">{{if .Complete}}Complete{{else if eq $pool.State "locked"}}Forfeited{{else}}Incomplete{{end}}</span></td>

@@ -523,27 +523,35 @@ func LoadLeaderboard(ctx context.Context, tournamentID uuid.UUID) (*Leaderboard,
 	}
 
 	board := &Leaderboard{Tournament: bracket.Tournament}
+	board.Ranked, board.Forfeited = rankStandings(standings, bracket.matchCount())
+
+	return board, nil
+}
+
+// rankStandings orders complete entries by points, then correct picks. Entries
+// level on both share a rank. Incomplete entries are forfeited and unranked.
+func rankStandings(standings []Standing, matches int) (ranked, forfeited []Standing) {
 	for _, s := range standings {
-		if s.Picked < bracket.matchCount() {
+		if s.Picked < matches {
 			s.Forfeited = true
-			board.Forfeited = append(board.Forfeited, s)
+			forfeited = append(forfeited, s)
 			continue
 		}
-		board.Ranked = append(board.Ranked, s)
+		ranked = append(ranked, s)
 	}
-	slices.SortStableFunc(board.Ranked, func(a, b Standing) int {
+	slices.SortStableFunc(ranked, func(a, b Standing) int {
 		if a.Points != b.Points {
 			return b.Points - a.Points
 		}
 		return b.Correct - a.Correct
 	})
-	for i := range board.Ranked {
-		s := &board.Ranked[i]
+	for i := range ranked {
+		s := &ranked[i]
 		s.Rank = i + 1
-		if i > 0 && s.Points == board.Ranked[i-1].Points && s.Correct == board.Ranked[i-1].Correct {
-			s.Rank = board.Ranked[i-1].Rank
+		if i > 0 && s.Points == ranked[i-1].Points && s.Correct == ranked[i-1].Correct {
+			s.Rank = ranked[i-1].Rank
 		}
 	}
 
-	return board, nil
+	return ranked, forfeited
 }

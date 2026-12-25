@@ -226,6 +226,38 @@ func TestCorrectedResultsRescore(t *testing.T) {
 	assertStandings(t, client, tournament.ID, "1 Bob 2/2, 2 Ann 1/1")
 }
 
+func TestAdminSeesScoresAndTheWinner(t *testing.T) {
+	client, admin := adminClient(t)
+	client = client.ActingAs(admin)
+	tournament := openPool(t, client, "A", "B", "C", "D")
+	path := "/admin/t/" + tournament.ID.String()
+	fillBracket(t, client, join(t, client, tournament.ID, "Ann"), []string{"B", "D"}, []string{"B"})
+	fillBracket(t, client, join(t, client, tournament.ID, "Bob"), []string{"A", "C"}, []string{"A"})
+	fillBracket(t, client, join(t, client, tournament.ID, "Cat"), []string{"A", "C"}, []string{"A"})
+	join(t, client, tournament.ID, "Dee")
+	client.Get(path).AssertOK().AssertDontSee("<th>Points</th>")
+
+	if err := actions.LockPool(client.Context(), tournament.ID); err != nil {
+		t.Fatal(err)
+	}
+	bracket := decide(t, client, mustBracket(t, client, tournament.ID), 1, []string{"A", "C"})
+	client.Get(path).AssertOK().AssertSee("<th>Points</th>").AssertDontSee("Winner: Bob")
+
+	decide(t, client, bracket, 2, []string{"A"})
+	client.Get(path).AssertOK().AssertSee("Winner: Bob, Cat · 4 points")
+	page, err := actions.LoadManagePage(client.Context(), tournament.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rows []string
+	for _, e := range page.Pool.Entries {
+		rows = append(rows, fmt.Sprintf("%d %s %d", e.Rank, e.Name, e.Points))
+	}
+	if got, want := strings.Join(rows, ", "), "1 Bob 4, 1 Cat 4, 3 Ann 0, 0 Dee 0"; got != want {
+		t.Fatalf("entries = %s, want %s", got, want)
+	}
+}
+
 func TestTiesShareRankAfterCorrectPicks(t *testing.T) {
 	client := tests.New(t)
 	tournament := createTournament(t, client, "A", "B", "C", "D")
