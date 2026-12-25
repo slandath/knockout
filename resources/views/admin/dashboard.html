@@ -24,9 +24,11 @@
 <h2>New tournament</h2>
 <form method="POST" action="{{route "admin.tournaments.store"}}">
 {{csrfField}}
-<p><label>Tournament name<br><input name="name" value="{{old "name"}}" required maxlength="120"></label></p>
-<p><label>Description (optional)<br><input name="description" value="{{old "description"}}" maxlength="280"></label></p>
-<p><label>Entrants, one per line (count must be 2, 4, 8, 16, 32, 64, or 128)<br><textarea name="entrants" rows="8" required>{{old "entrants"}}</textarea></label></p>
+<p><label>Tournament name<br><input name="name" value="{{old "name" .Form.Name}}" required maxlength="120"></label></p>
+<p><label>Description (optional)<br><input name="description" value="{{old "description" .Form.Description}}" maxlength="280"></label></p>
+<p><label>Entrants, one per line (count must be 2, 4, 8, 16, 32, 64, or 128)<br><textarea name="entrants" rows="8" required>{{old "entrants" .Form.Entrants}}</textarea></label></p>
+<p><label><input type="checkbox" name="seeded" value="on"{{if checked "seeded" "on" .Form.Seeded}} checked{{end}} aria-describedby="seeded-help"> Seed this tournament</label><br>
+<span class="quiet" id="seeded-help">List entrants from strongest to weakest. They're seeded 1, 2, 3 and so on, and placed so the top seeds meet as late as possible.</span></p>
 <p><button class="btn btn-primary" type="submit"><span class="icon">add</span> Create tournament</button></p>
 </form>
 

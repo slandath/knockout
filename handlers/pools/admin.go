@@ -23,7 +23,7 @@ func (f settingsForm) settings() actions.PoolSettings {
 
 // manage reports the outcome of a pool change on the tournament's manage page.
 func manage(r *web.Request, tournament uuid.UUID, status string, err error) *web.Response {
-	if message, ok := errors.AsType[actions.PoolError](err); ok {
+	if message, ok := errors.AsType[actions.UserError](err); ok {
 		page, err := actions.LoadManagePage(r, tournament)
 		if err != nil {
 			return web.Fail(err)

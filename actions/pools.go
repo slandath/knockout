@@ -17,11 +17,11 @@ import (
 	"app/models"
 )
 
-// PoolError is a message for the person using the pool, unlike a database or
+// UserError is a message for the person using an add-on, unlike a database or
 // system failure, which is never shown.
-type PoolError string
+type UserError string
 
-func (e PoolError) Error() string { return string(e) }
+func (e UserError) Error() string { return string(e) }
 
 type PoolState string
 
@@ -53,7 +53,7 @@ type PoolSettings struct {
 
 func (s PoolSettings) lockTime(ctx context.Context) (time.Time, error) {
 	if !slices.Contains(poolTimeZones, s.TimeZone) {
-		return time.Time{}, PoolError("Choose a time zone from the list.")
+		return time.Time{}, UserError("Choose a time zone from the list.")
 	}
 	location, err := time.LoadLocation(s.TimeZone)
 	if err != nil {
@@ -61,10 +61,10 @@ func (s PoolSettings) lockTime(ctx context.Context) (time.Time, error) {
 	}
 	locksAt, err := time.ParseInLocation(lockInputLayout, s.LocksAt, location)
 	if err != nil {
-		return time.Time{}, PoolError("Enter the date and time picks lock.")
+		return time.Time{}, UserError("Enter the date and time picks lock.")
 	}
 	if !locksAt.After(date.Now(ctx)) {
-		return time.Time{}, PoolError("The lock time must be in the future.")
+		return time.Time{}, UserError("The lock time must be in the future.")
 	}
 
 	return locksAt, nil
@@ -75,7 +75,7 @@ func (s PoolSettings) roundPoints(rounds []RoundView) (map[uuid.UUID]int, error)
 	for _, rv := range rounds {
 		n, err := strconv.Atoi(strings.TrimSpace(s.Points[rv.Round.ID.String()]))
 		if err != nil || n < 0 || n > maxRoundPoints {
-			return nil, PoolError(fmt.Sprintf("Points for %s must be a whole number from 0 to %d.", rv.Round.DisplayName(), maxRoundPoints))
+			return nil, UserError(fmt.Sprintf("Points for %s must be a whole number from 0 to %d.", rv.Round.DisplayName(), maxRoundPoints))
 		}
 		points[rv.Round.ID] = n
 	}
@@ -139,7 +139,7 @@ func ensurePicksClosed(ctx context.Context, tournamentID uuid.UUID) error {
 		return err
 	}
 	if poolState(ctx, pool) == PoolOpen {
-		return PoolError("Results can't be entered while picks are open. Lock picks first.")
+		return UserError("Results can't be entered while picks are open. Lock picks first.")
 	}
 
 	return nil
@@ -155,7 +155,7 @@ func ensureFieldEditable(ctx context.Context, tournamentID uuid.UUID) error {
 		return err
 	}
 	if fixed {
-		return PoolError("Placements are fixed by the pick'em pool.")
+		return UserError("Placements are fixed by the pick'em pool.")
 	}
 
 	return nil
@@ -189,7 +189,7 @@ func OpenPool(ctx context.Context, tournamentID uuid.UUID, settings PoolSettings
 			return err
 		}
 		if pool != nil && pool.Enabled {
-			return PoolError("Pick'em is already on.")
+			return UserError("Pick'em is already on.")
 		}
 		entries, err := countPoolEntries(ctx, pool)
 		if err != nil {
@@ -206,10 +206,10 @@ func OpenPool(ctx context.Context, tournamentID uuid.UUID, settings PoolSettings
 		}
 
 		if bracket.Status != models.StatusSetup {
-			return PoolError("Pick'em can only be turned on before the first result.")
+			return UserError("Pick'em can only be turned on before the first result.")
 		}
 		if len(bracket.Rounds) == 0 || !firstRoundFilled(bracket) {
-			return PoolError("Every first-round slot needs an entrant first.")
+			return UserError("Every first-round slot needs an entrant first.")
 		}
 		locksAt, err := settings.lockTime(ctx)
 		if err != nil {
@@ -285,7 +285,7 @@ func changeOpenPool(ctx context.Context, tournamentID uuid.UUID, change func(ctx
 			return err
 		}
 		if poolState(ctx, pool) != PoolOpen {
-			return PoolError("Picks aren't open.")
+			return UserError("Picks aren't open.")
 		}
 
 		return change(ctx, pool)
@@ -330,7 +330,7 @@ func ClosePool(ctx context.Context, tournamentID uuid.UUID) error {
 			return err
 		}
 		if pool == nil || !pool.Enabled {
-			return PoolError("Pick'em is already off.")
+			return UserError("Pick'em is already off.")
 		}
 
 		return model.Update(ctx, pool, db.Values{"enabled": false})
@@ -472,6 +472,7 @@ type ManagePage struct {
 	Bracket   *Bracket
 	History   []HistoryEntry
 	Pool      PoolAdmin
+	Seeds     SeedAdmin
 	Notice    string
 	EntryLink string
 	FormError string
@@ -491,5 +492,10 @@ func LoadManagePage(ctx context.Context, tournamentID uuid.UUID) (ManagePage, er
 		return ManagePage{}, err
 	}
 
-	return ManagePage{Bracket: bracket, History: history, Pool: pool}, nil
+	seeds, err := LoadSeedAdmin(ctx, bracket)
+	if err != nil {
+		return ManagePage{}, err
+	}
+
+	return ManagePage{Bracket: bracket, History: history, Pool: pool, Seeds: seeds}, nil
 }

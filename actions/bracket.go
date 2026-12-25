@@ -17,6 +17,7 @@ type SlotView struct {
 	ID       string
 	Position int
 	Entrant  *models.Entrant
+	Seed     int
 	State    string
 }
 
@@ -36,6 +37,7 @@ type RoundView struct {
 type Bracket struct {
 	Tournament models.Tournament
 	Entrants   []models.Entrant
+	Seeds      map[uuid.UUID]int
 	Rounds     []RoundView
 	Status     models.TournamentStatus
 	Champion   *models.Entrant
@@ -93,10 +95,15 @@ func LoadBracket(ctx context.Context, tournamentID uuid.UUID) (*Bracket, error) 
 		}
 	}
 
-	return assembleBracket(tournament, entrants, rounds, matches, slots, results), nil
+	seeds, err := loadSeeds(ctx, tournamentID)
+	if err != nil {
+		return nil, err
+	}
+
+	return assembleBracket(tournament, entrants, rounds, matches, slots, results, seeds), nil
 }
 
-func assembleBracket(tournament models.Tournament, entrants []models.Entrant, rounds []models.Round, matches []models.Match, slots []models.Slot, results []models.Result) *Bracket {
+func assembleBracket(tournament models.Tournament, entrants []models.Entrant, rounds []models.Round, matches []models.Match, slots []models.Slot, results []models.Result, seeds map[uuid.UUID]int) *Bracket {
 	byEntrant := make(map[uuid.UUID]models.Entrant, len(entrants))
 	for _, e := range entrants {
 		byEntrant[e.ID] = e
@@ -120,7 +127,7 @@ func assembleBracket(tournament models.Tournament, entrants []models.Entrant, ro
 		matchesByRound[m.RoundID] = append(matchesByRound[m.RoundID], m)
 	}
 
-	bracket := &Bracket{Tournament: tournament, Entrants: entrants}
+	bracket := &Bracket{Tournament: tournament, Entrants: entrants, Seeds: seeds}
 	resultCount := 0
 	for ri, round := range rounds {
 		rv := RoundView{Round: round, IsFinal: ri == len(rounds)-1}
@@ -141,6 +148,7 @@ func assembleBracket(tournament models.Tournament, entrants []models.Entrant, ro
 					if e, ok := byEntrant[*s.EntrantID]; ok {
 						eCopy := e
 						sv.Entrant = &eCopy
+						sv.Seed = seeds[e.ID]
 						sv.State = "filled"
 					}
 				}

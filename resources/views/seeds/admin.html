@@ -1,0 +1,36 @@
+{{$id := .Bracket.Tournament.ID}}
+{{$seeds := .Seeds}}
+<details class="task Box mb-3" data-task="seeds"{{if $seeds.Open}} open{{else}}{{with session "addon"}}{{if eq . "seeds"}} open{{end}}{{end}}{{end}}>
+<summary class="Box-header"><svg class="chev octicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z"></path></svg><span>Seeds</span> <span class="pill">{{if $seeds.Enabled}}on{{else}}off{{end}}</span></summary>
+<div class="Box-body">
+<p>Show a ranking number beside each entrant. Seeds never affect results or pick'em scores.</p>
+{{if $seeds.Enabled}}
+{{with $seeds.Repeated}}<p class="warning">Used more than once: {{.}}. That's fine if your event seeds each section separately.</p>{{end}}
+<form method="POST" action="{{route "admin.seeds.update" "tournament" $id}}">
+{{csrfField}}
+<div class="seed-fields">
+{{range $seeds.Rows}}<label><input class="form-control" type="text" inputmode="numeric" name="seeds[{{.EntrantID}}]" value="{{.Value}}" maxlength="3" autocomplete="off"> <span class="slot-name">{{.Name}}</span></label>
+{{end}}</div>
+<p class="quiet">Leave a box blank for an unseeded entrant.</p>
+<p><button class="btn btn-primary" type="submit">Save seeds</button></p>
+</form>
+{{if $seeds.Blocked}}
+<p class="quiet">{{$seeds.Blocked}}</p>
+{{else}}
+<form method="POST" action="{{route "admin.seeds.place" "tournament" $id}}">
+{{csrfField}}
+<p><button class="btn" type="submit">Place entrants by seed</button> <span class="quiet">Moves entrants between first-round slots so top seeds meet as late as possible. Uses the saved numbers.</span></p>
+</form>
+{{end}}
+<form method="POST" action="{{route "admin.seeds.disable" "tournament" $id}}">
+{{csrfField}}
+<p><button class="btn btn-danger" type="submit">Turn seeds off</button> <span class="quiet">Hides the numbers and keeps them.</span></p>
+</form>
+{{else}}
+<form method="POST" action="{{route "admin.seeds.enable" "tournament" $id}}">
+{{csrfField}}
+<p><button class="btn btn-primary" type="submit">Turn on seeds</button></p>
+</form>
+{{end}}
+</div>
+</details>

@@ -125,16 +125,16 @@ Add-ons
 
 ## Acceptance
 
-- [ ] A tournament without seeds looks and behaves as before, and the V1 and pick'em walkthrough tests
+- [x] A tournament without seeds looks and behaves as before, and the V1 and pick'em walkthrough tests
   still pass.
-- [ ] Tests cover creating a seeded tournament from a ranked list, for every supported size: the
+- [x] Tests cover creating a seeded tournament from a ranked list, for every supported size: the
   first-round pairs, seeds 1 and 2 in opposite halves, and, with 4 or more entrants, the top four in
   separate quarters.
-- [ ] Tests cover turning seeds on for an existing tournament, blank and repeated numbers, rejected
+- [x] Tests cover turning seeds on for an existing tournament, blank and repeated numbers, rejected
   numbers, and turning seeds off and on again without losing them.
-- [ ] Tests show that saving seeds never moves an entrant, and that placing by seed is refused for an
+- [x] Tests show that saving seeds never moves an entrant, and that placing by seed is refused for an
   incomplete ranking, after a result, and while a pool fixes the field.
-- [ ] Tests show the numbers on the public bracket, picks page, public entry page, and result entry and
+- [x] Tests show the numbers on the public bracket, picks page, public entry page, and result entry and
   previews, and that they follow a winner into the next round.
-- [ ] Tests show that only the admin can change seeds.
-- [ ] Seeds and long names are readable at phone width.
+- [x] Tests show that only the admin can change seeds.
+- [x] Seeds and long names are readable at phone width.

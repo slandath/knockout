@@ -26,6 +26,7 @@ type applyState struct {
 	roundNames   map[uuid.UUID]string
 	entrantNames map[uuid.UUID]string
 	downstream   map[uuid.UUID]uuid.UUID
+	seeds        map[uuid.UUID]int
 }
 
 func loadApplyState(ctx context.Context, tournamentID uuid.UUID) (*applyState, error) {
@@ -60,6 +61,11 @@ func loadApplyState(ctx context.Context, tournamentID uuid.UUID) (*applyState, e
 		return nil, err
 	}
 
+	seeds, err := loadSeeds(ctx, tournamentID)
+	if err != nil {
+		return nil, err
+	}
+
 	st := &applyState{
 		tournamentID: tournament.ID,
 		tournament:   tournament,
@@ -73,6 +79,7 @@ func loadApplyState(ctx context.Context, tournamentID uuid.UUID) (*applyState, e
 		roundNames:   map[uuid.UUID]string{},
 		entrantNames: map[uuid.UUID]string{},
 		downstream:   map[uuid.UUID]uuid.UUID{},
+		seeds:        seeds,
 	}
 
 	for _, e := range entrants {
@@ -297,7 +304,7 @@ func (a *applier) renderBracket() *Bracket {
 		matches = append(matches, *m)
 	}
 
-	return assembleBracket(st.tournament, st.entrants, st.rounds, matches, slots, results)
+	return assembleBracket(st.tournament, st.entrants, st.rounds, matches, slots, results, st.seeds)
 }
 
 func (a *applier) applyOne(entry MatchEntry) error {
