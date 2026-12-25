@@ -6,8 +6,8 @@ Knockout is a generic single-elimination bracket results engine in Laravel Go, w
 server-rendered bracket display (semantic HTML + CSS, no JavaScript framework), admin
 result entry, and public viewing. No Bracketry, no sport-specific modeling, no JSON API
 in V1. The build contract is `specs/active.md` (currently `specs/seeds.md`, optional
-seeds). `specs/pickem.md` governs the pick'em layer. `specs/knockout.md` still governs the V1 engine, including the clarification
-decisions accepted before the build.
+seeds). `specs/pickem.md` governs the pick'em layer. `specs/knockout.md` still governs
+the V1 engine, including the clarification decisions accepted before the build.
 
 ## Project Layout
 
