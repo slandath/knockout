@@ -1,7 +1,6 @@
 # Seeds: an optional ranking number for each entrant
 
-**Status:** Proposed (2026-12-24). Awaiting owner acceptance. Nothing here is built until it is
-accepted and `active.md` points to it.
+**Status:** Accepted (owner, 2026-12-24).
 
 ## Goal
 
@@ -15,8 +14,7 @@ looks and works exactly as it does today.
    tournament come first.
 2. Seeds are the next add-on.
 
-The rest of this spec is proposed detail. The choices most worth the owner's attention are under
-"Defaults to confirm".
+The owner accepted the rest of this spec, including the defaults below, on the same date.
 
 ## Where seeds are turned on
 
@@ -95,7 +93,7 @@ Add-ons
    can't meet before the semifinals.
 9. It runs only when pressed. Editing a seed never moves anyone.
 
-## Defaults to confirm
+## Defaults
 
 - Ticking the box at creation both numbers and places the entrants, in one step.
 - Seeds can be blank or repeated (rules 1 and 2).
