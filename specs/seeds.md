@@ -105,8 +105,9 @@ Add-ons
 ## Implementation notes
 
 - **Layering:** as with pick'em, seed data lives in its own tables: one row per tournament for on or
-  off, and one per seeded entrant. Engine tables gain no columns. The bracket loader attaches numbers
-  when seeds are on, so every page gets them from one place, and views only print them.
+  off, and one per seeded entrant. Engine tables gain no columns. Numbers are attached where a
+  bracket is assembled, which both saved brackets and dry-run previews go through, so every page gets
+  them from one place and views only print them.
 - **Placement** goes through the existing slot reassignment, so its checks aren't duplicated.
 - **Creation** with the box ticked is one transaction: the tournament, seeds and placements all save,
   or none do.
@@ -127,7 +128,8 @@ Add-ons
 - [ ] A tournament without seeds looks and behaves as before, and the V1 and pick'em walkthrough tests
   still pass.
 - [ ] Tests cover creating a seeded tournament from a ranked list, for every supported size: the
-  first-round pairs, seeds 1 and 2 in opposite halves, and the top four in separate quarters.
+  first-round pairs, seeds 1 and 2 in opposite halves, and, with 4 or more entrants, the top four in
+  separate quarters.
 - [ ] Tests cover turning seeds on for an existing tournament, blank and repeated numbers, rejected
   numbers, and turning seeds off and on again without losing them.
 - [ ] Tests show that saving seeds never moves an entrant, and that placing by seed is refused for an
