@@ -43,7 +43,7 @@ func Join(r *web.Request) *web.Response {
 	}
 
 	token, err := actions.JoinPool(r, tournament, form.Name)
-	if message, ok := errors.AsType[actions.PoolError](err); ok {
+	if message, ok := errors.AsType[actions.UserError](err); ok {
 		return tournaments.ShowWithJoinError(r, message.Error(), form.Name)
 	}
 	if err != nil {
@@ -124,7 +124,7 @@ func SavePicks(r *web.Request) *web.Response {
 
 	token := r.PathValue("token")
 	cleared, err := actions.SavePicks(r, token, position, choices)
-	if message, ok := errors.AsType[actions.PoolError](err); ok {
+	if message, ok := errors.AsType[actions.UserError](err); ok {
 		return private(entryPage(r, position, message.Error()))
 	}
 	if err != nil {

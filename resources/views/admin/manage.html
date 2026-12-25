@@ -22,7 +22,9 @@
 
 {{template "tournaments.bracket" .Bracket}}
 
+<h2>Add-ons</h2>
 {{template "pools.admin" .}}
+{{template "seeds.admin" .}}
 
 {{if .Bracket.CurrentRound}}
 <h2>Enter results</h2>
@@ -42,14 +44,14 @@
 {{$slotB := index $m.Slots 1}}
 <tr>
 <td>{{$m.Match.Position}}<input type="hidden" name="entries[{{$i}}][match_id]" value="{{$m.Match.ID}}"></td>
-<td>{{$slotA.EntrantName}}</td>
-<td>{{$slotB.EntrantName}}</td>
+<td>{{template "seeds.number" $slotA.Seed}}{{$slotA.EntrantName}}</td>
+<td>{{template "seeds.number" $slotB.Seed}}{{$slotB.EntrantName}}</td>
 <td>
 {{if and $slotA.Entrant $slotB.Entrant}}
 <select class="form-select" name="entries[{{$i}}][winner_id]">
 <option value="">— undecided —</option>
-<option value="{{$slotA.EntrantID}}"{{if eq $m.WinnerID $slotA.EntrantID}} selected{{end}}>{{$slotA.EntrantName}}</option>
-<option value="{{$slotB.EntrantID}}"{{if eq $m.WinnerID $slotB.EntrantID}} selected{{end}}>{{$slotB.EntrantName}}</option>
+<option value="{{$slotA.EntrantID}}"{{if eq $m.WinnerID $slotA.EntrantID}} selected{{end}}>{{$slotA.EntrantLabel}}</option>
+<option value="{{$slotB.EntrantID}}"{{if eq $m.WinnerID $slotB.EntrantID}} selected{{end}}>{{$slotB.EntrantLabel}}</option>
 </select>
 {{else}}
 <span class="quiet">waiting on earlier round</span>
@@ -87,13 +89,13 @@
 {{$slotB := index $m.Slots 1}}
 <tr>
 <td>{{$m.Match.Position}}<input type="hidden" name="entries[{{$i}}][match_id]" value="{{$m.Match.ID}}"></td>
-<td>{{$slotA.EntrantName}}</td>
-<td>{{$slotB.EntrantName}}</td>
+<td>{{template "seeds.number" $slotA.Seed}}{{$slotA.EntrantName}}</td>
+<td>{{template "seeds.number" $slotB.Seed}}{{$slotB.EntrantName}}</td>
 <td>
 <select class="form-select" name="entries[{{$i}}][winner_id]">
 <option value="">— undecided —</option>
-<option value="{{$slotA.EntrantID}}"{{if eq $m.WinnerID $slotA.EntrantID}} selected{{end}}>{{$slotA.EntrantName}}</option>
-<option value="{{$slotB.EntrantID}}"{{if eq $m.WinnerID $slotB.EntrantID}} selected{{end}}>{{$slotB.EntrantName}}</option>
+<option value="{{$slotA.EntrantID}}"{{if eq $m.WinnerID $slotA.EntrantID}} selected{{end}}>{{$slotA.EntrantLabel}}</option>
+<option value="{{$slotB.EntrantID}}"{{if eq $m.WinnerID $slotB.EntrantID}} selected{{end}}>{{$slotB.EntrantLabel}}</option>
 </select>
 </td>
 <td><input class="form-control" name="entries[{{$i}}][score]" value="{{$m.Score}}" maxlength="7" size="8" placeholder="e.g. 3-1"></td>
@@ -139,7 +141,7 @@
 <td>
 <select class="form-select" name="slots[{{$slot.ID}}]">
 {{range $bracket.Entrants}}
-<option value="{{.ID}}"{{if eq .ID.String $slot.EntrantID}} selected{{end}}>{{.Name}}</option>
+<option value="{{.ID}}"{{if eq .ID.String $slot.EntrantID}} selected{{end}}>{{$bracket.EntrantLabel .}}</option>
 {{end}}
 </select>
 </td>
@@ -188,8 +190,8 @@
 <td>{{$roundName}}</td>
 <td>{{$ref.Match.Position}}</td>
 <td><code class="uuid">{{$ref.Match.ID}}</code></td>
-<td>{{$slotA.EntrantName}}{{with $slotA.EntrantID}}<br><code class="uuid">{{.}}</code>{{end}}</td>
-<td>{{$slotB.EntrantName}}{{with $slotB.EntrantID}}<br><code class="uuid">{{.}}</code>{{end}}</td>
+<td>{{template "seeds.number" $slotA.Seed}}{{$slotA.EntrantName}}{{with $slotA.EntrantID}}<br><code class="uuid">{{.}}</code>{{end}}</td>
+<td>{{template "seeds.number" $slotB.Seed}}{{$slotB.EntrantName}}{{with $slotB.EntrantID}}<br><code class="uuid">{{.}}</code>{{end}}</td>
 <td>{{if $ref.Entered}}decided{{else}}pending{{end}}</td>
 </tr>
 {{end}}

@@ -13,6 +13,7 @@ import (
 	"app/handlers/entries"
 	"app/handlers/pages"
 	"app/handlers/pools"
+	"app/handlers/seeds"
 	"app/handlers/sessions"
 	"app/handlers/sociallogin"
 	"app/handlers/tournaments"
@@ -61,6 +62,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 	adminRoutes.Post("/admin/t/{tournament}/pool/entries/{entry}/rename", pools.RenameEntry).Name("admin.pool.entries.rename")
 	adminRoutes.Post("/admin/t/{tournament}/pool/entries/{entry}/link", pools.ReplaceLink).Name("admin.pool.entries.link")
 	adminRoutes.Post("/admin/t/{tournament}/pool/entries/{entry}/remove", pools.RemoveEntry).Name("admin.pool.entries.remove")
+	adminRoutes.Post("/admin/t/{tournament}/seeds", seeds.Update).Name("admin.seeds.update")
+	adminRoutes.Post("/admin/t/{tournament}/seeds/enable", seeds.Enable).Name("admin.seeds.enable")
+	adminRoutes.Post("/admin/t/{tournament}/seeds/disable", seeds.Disable).Name("admin.seeds.disable")
+	adminRoutes.Post("/admin/t/{tournament}/seeds/place", seeds.Place).Name("admin.seeds.place")
 	adminRoutes.Post("/admin/demo/reset", admin.ResetDemo).Name("admin.demo.reset")
 
 	route.Fallback(func(*web.Request) *web.Response {

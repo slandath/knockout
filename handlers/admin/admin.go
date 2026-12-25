@@ -50,14 +50,16 @@ func Dashboard(r *web.Request) *web.Response {
 
 	return web.View("admin.dashboard", struct {
 		DashboardPage
+		Form      newTournamentForm
 		FormError string
-	}{page, ""})
+	}{DashboardPage: page})
 }
 
 type newTournamentForm struct {
 	Name        string `json:"name"`
 	Description string `json:"description"`
 	Entrants    string `json:"entrants"`
+	Seeded      bool   `json:"seeded"`
 }
 
 func StoreTournament(r *web.Request) *web.Response {
@@ -74,15 +76,23 @@ func StoreTournament(r *web.Request) *web.Response {
 		}
 	}
 
-	tournament, err := actions.CreateTournament(r, form.Name, form.Description, names)
+	create := actions.CreateTournament
+	if form.Seeded {
+		create = actions.CreateSeededTournament
+	}
+	tournament, err := create(r, form.Name, form.Description, names)
 	if err != nil {
-		return DashboardWithError(r, err.Error())
+		return dashboardWithForm(r, form, err.Error())
 	}
 
 	return web.Redirect("/admin/t/" + tournament.ID.String())
 }
 
 func DashboardWithError(r *web.Request, message string) *web.Response {
+	return dashboardWithForm(r, newTournamentForm{}, message)
+}
+
+func dashboardWithForm(r *web.Request, form newTournamentForm, message string) *web.Response {
 	page, err := dashboardPage(r)
 	if err != nil {
 		return web.Fail(err)
@@ -90,8 +100,9 @@ func DashboardWithError(r *web.Request, message string) *web.Response {
 
 	return web.View("admin.dashboard", struct {
 		DashboardPage
+		Form      newTournamentForm
 		FormError string
-	}{page, message}).WithStatus(422)
+	}{page, form, message}).WithStatus(422)
 }
 
 func managePage(r *web.Request, formError string) *web.Response {

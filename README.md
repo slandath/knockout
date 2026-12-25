@@ -5,8 +5,8 @@ server-rendered bracket display, admin result entry, and public viewing.
 Basketball is the first use case, but the schema stays sport-neutral
 (a name slot, never a team-with-a-logo or a rated player).
 
-Pick'em (entries, picks, scoring, leaderboards) is an optional layer on this
-engine, not part of V1.
+Seeds (ranking numbers and placement) and pick'em (entries, picks, scoring,
+leaderboards) are optional layers on this engine, not part of V1.
 
 ## Scope (V1)
 
@@ -21,6 +21,14 @@ engine, not part of V1.
 - Seeded demo tournament ("Demo Cup") showing the full shape.
 - Admin-only GitHub login (single admin, set via a manual database
   update). Everything else is public and logged-out.
+
+## Seeds
+
+Tick **Seed this tournament** when creating one to list entrants from strongest
+to weakest. They are numbered in that order and placed so the top seeds meet as
+late as possible. For an existing tournament, turn seeds on under **Add-ons** on
+its manage page, where you can also edit the numbers. Seeds are display only and
+never affect results or scoring.
 
 ## Pick'em layer
 
@@ -65,4 +73,5 @@ image, one web service, one Postgres plugin. The entrypoint runs
 The build contract lives in
 [specs/knockout.md](specs/knockout.md),
 including the clarification decisions accepted before the build. The pick'em
-layer is specified in [specs/pickem.md](specs/pickem.md).
+layer is specified in [specs/pickem.md](specs/pickem.md) and seeds in
+[specs/seeds.md](specs/seeds.md).

@@ -39,13 +39,13 @@ func hashEntryToken(token string) string {
 func normalizeEntryName(name string) (string, error) {
 	name = strings.Join(strings.Fields(name), " ")
 	if name == "" {
-		return "", PoolError("Enter a display name.")
+		return "", UserError("Enter a display name.")
 	}
 	if len([]rune(name)) > maxEntryName {
-		return "", PoolError(fmt.Sprintf("Display names can be at most %d characters.", maxEntryName))
+		return "", UserError(fmt.Sprintf("Display names can be at most %d characters.", maxEntryName))
 	}
 	if strings.ContainsFunc(name, func(r rune) bool { return !unicode.IsPrint(r) }) {
-		return "", PoolError("Display names can only use letters, numbers and symbols.")
+		return "", UserError("Display names can only use letters, numbers and symbols.")
 	}
 
 	return name, nil
@@ -53,7 +53,7 @@ func normalizeEntryName(name string) (string, error) {
 
 func nameTaken(err error) error {
 	if db.IsUniqueViolation(err) {
-		return PoolError("That name is already taken in this pool.")
+		return UserError("That name is already taken in this pool.")
 	}
 
 	return err
@@ -71,7 +71,7 @@ func openPoolForPicks(ctx context.Context, column string, id uuid.UUID) (*models
 		return nil, err
 	}
 	if poolPastLock(ctx, &pool) {
-		return nil, PoolError("Picks are locked.")
+		return nil, UserError("Picks are locked.")
 	}
 
 	return &pool, nil
@@ -107,7 +107,7 @@ func changeEntry(ctx context.Context, tournamentID, entryID uuid.UUID, change fu
 			return err
 		}
 		if pool == nil {
-			return PoolError("Unknown entry.")
+			return UserError("Unknown entry.")
 		}
 		entry, err := model.Query[models.PoolEntry]().
 			WhereEq("id", entryID).
@@ -116,7 +116,7 @@ func changeEntry(ctx context.Context, tournamentID, entryID uuid.UUID, change fu
 			LockForUpdate().
 			First(ctx)
 		if db.IsNotFound(err) {
-			return PoolError("Unknown entry.")
+			return UserError("Unknown entry.")
 		}
 		if err != nil {
 			return err
@@ -148,7 +148,7 @@ func ReplaceEntryLink(ctx context.Context, tournamentID, entryID uuid.UUID) (tok
 	token, hash := newEntryToken()
 	err = changeEntry(ctx, tournamentID, entryID, func(ctx context.Context, pool *models.Pool, entry *models.PoolEntry) error {
 		if poolState(ctx, pool) != PoolOpen {
-			return PoolError("New links are only useful while picks are open.")
+			return UserError("New links are only useful while picks are open.")
 		}
 		name = entry.Name
 
@@ -163,6 +163,7 @@ func ReplaceEntryLink(ctx context.Context, tournamentID, entryID uuid.UUID) (tok
 
 type PickSlot struct {
 	Entrant *models.Entrant
+	Seed    int
 	Picked  bool
 }
 
@@ -225,7 +226,11 @@ func predictBracket(bracket *Bracket, picks map[uuid.UUID]uuid.UUID, points map[
 					entrant = rounds[ri-1].Matches[mi*2+i].Picked
 				}
 				match.Slots[i].Entrant = entrant
-				if entrant != nil && picks[mv.Match.ID] == entrant.ID {
+				if entrant == nil {
+					continue
+				}
+				match.Slots[i].Seed = bracket.Seeds[entrant.ID]
+				if picks[mv.Match.ID] == entrant.ID {
 					match.Slots[i].Picked = true
 					match.Picked = entrant
 				}
@@ -445,7 +450,7 @@ func SavePicks(ctx context.Context, token string, roundPosition int, choices map
 				old, had := saved[m.Match.ID]
 				if _, chosen := choices[m.Match.ID]; chosen {
 					if round.Round.Position != roundPosition || m.Picked == nil {
-						return nil, PoolError("One of those picks doesn't fit your bracket any more. Check this round and save again.")
+						return nil, UserError("One of those picks doesn't fit your bracket any more. Check this round and save again.")
 					}
 					accepted++
 				}
@@ -467,7 +472,7 @@ func SavePicks(ctx context.Context, token string, roundPosition int, choices map
 			}
 		}
 		if accepted != len(choices) {
-			return nil, PoolError("One of those picks isn't part of this tournament.")
+			return nil, UserError("One of those picks isn't part of this tournament.")
 		}
 
 		return cleared, nil

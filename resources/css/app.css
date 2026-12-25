@@ -162,7 +162,7 @@ details.task > summary { cursor: pointer; font-weight: 700; padding: 0.25rem 0; 
 .round-6 .match::before { height: 192rem; top: calc(50% - 96rem); }
 .round-7 .match::before { height: 384rem; top: calc(50% - 192rem); }
 .match-title { margin: 0 0 0.4rem; font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-.slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.slots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
 
 .slot {
   height: 2.75rem;
@@ -236,3 +236,10 @@ code.uuid { font-size: 0.75rem; word-break: break-all; }
 .point-fields { display: flex; flex-wrap: wrap; gap: 0.75rem; border: 0; padding: 0; margin: 0 0 1rem; }
 .point-fields input { width: 6rem; }
 .table-scroll { overflow-x: auto; }
+
+/* Seeds. The number never shrinks, so a long name is cut short instead. */
+.seed { flex: none; margin-right: 0.4rem; color: var(--muted); font-size: 0.8rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.pick-option .seed { margin-right: 0; }
+.seed-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 0.5rem; margin-bottom: 0.5rem; }
+.seed-fields label { display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-weight: 400; }
+.seed-fields input { flex: none; width: 4rem; }

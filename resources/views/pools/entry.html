@@ -36,7 +36,7 @@
 <legend class="match-title">Match {{.Match.Position}}</legend>
 {{if .Ready}}
 {{range .Slots}}
-<label class="pick-option"><input type="radio" name="picks[{{$match.Match.ID}}]" value="{{.Entrant.ID}}"{{if .Picked}} checked{{end}}> <span class="slot-name">{{.Name}}</span></label>
+<label class="pick-option"><input type="radio" name="picks[{{$match.Match.ID}}]" value="{{.Entrant.ID}}"{{if .Picked}} checked{{end}}> {{template "seeds.number" .Seed}}<span class="slot-name">{{.Name}}</span></label>
 {{end}}
 {{else}}
 <p class="quiet">Waiting on your picks in the round before.</p>

@@ -21,7 +21,7 @@
 <h3 class="match-title">Match {{.Match.Position}}</h3>
 <ol class="slots">
 {{range .Slots}}
-<li class="slot{{if not .Entrant}} slot-tbd{{else if .Picked}} slot-pick{{with $outcome}} slot-pick-{{.}}{{end}}{{end}}"><span class="slot-name">{{.Name}}</span></li>
+<li class="slot{{if not .Entrant}} slot-tbd{{else if .Picked}} slot-pick{{with $outcome}} slot-pick-{{.}}{{end}}{{end}}">{{template "seeds.number" .Seed}}<span class="slot-name">{{.Name}}</span></li>
 {{end}}
 </ol>
 <p class="result-line">{{if not .Picked}}No pick{{else if eq $outcome "correct"}}✓ Correct{{else if eq $outcome "wrong"}}✗ Wrong{{else}}Not played yet{{end}}</p>
