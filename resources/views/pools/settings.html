@@ -1,0 +1,9 @@
+{{$zone := .TimeZone}}
+<p><label>Picks lock at<br><input class="form-control" type="datetime-local" name="locks_at" value="{{.LocksAtInput}}" required></label></p>
+<p><label>Time zone<br><select class="form-select" name="time_zone">
+{{range .TimeZones}}<option value="{{.}}"{{if eq . $zone}} selected{{end}}>{{.}}</option>
+{{end}}</select></label></p>
+<fieldset class="point-fields">
+<legend>Points per correct pick</legend>
+{{range .Rounds}}<label>{{.Name}}<br><input class="form-control" type="number" name="points[{{.RoundID}}]" value="{{.Points}}" min="0" max="1000" required></label>
+{{end}}</fieldset>

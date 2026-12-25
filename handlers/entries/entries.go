@@ -286,18 +286,11 @@ func BulkConfirm(r *web.Request) *web.Response {
 }
 
 func manageWithError(r *web.Request, tournament uuid.UUID, message string) *web.Response {
-	bracket, err := actions.LoadBracket(r, tournament)
+	page, err := actions.LoadManagePage(r, tournament)
 	if err != nil {
 		return web.Fail(err)
 	}
-	history, err := actions.TournamentHistory(r, tournament)
-	if err != nil {
-		return web.Fail(err)
-	}
+	page.FormError = message
 
-	return web.View("admin.manage", struct {
-		Bracket   *actions.Bracket
-		History   []actions.HistoryEntry
-		FormError string
-	}{bracket, history, message}).WithStatus(422)
+	return web.View("admin.manage", page).WithStatus(422)
 }

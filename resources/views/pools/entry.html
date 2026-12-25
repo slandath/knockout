@@ -1,0 +1,49 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head (print .Entry.Entry.Name " · " .Entry.Tournament.Name " · Knockout")}}{{end}}
+
+{{define "content"}}
+{{$page := .}}
+{{$round := .Round}}
+<p class="crumb"><a class="btn btn-sm" href="{{route "tournaments.show" "tournament" .Entry.Tournament.ID}}">{{.Entry.Tournament.Name}}</a></p>
+<h1>{{.Entry.Entry.Name}}'s bracket</h1>
+{{with session "cleared"}}<p class="warning" role="alert">These later picks no longer fit and were cleared: {{.}}.</p>{{end}}
+{{with .FormError}}<p class="form-error" role="alert">{{.}}</p>{{end}}
+<p><span class="pill">{{.Entry.StatusLabel}}</span> Picks lock on <strong>{{.Entry.LocksAt}}</strong>.</p>
+{{if .Entry.Missing}}
+<p class="warning">{{.Entry.Missing}} {{if eq .Entry.Missing 1}}pick{{else}}picks{{end}} to go. A bracket that isn't complete when picks lock is forfeited and won't score.</p>
+{{else}}
+<p class="flash">Every pick is in. You can change them until picks lock.</p>
+{{end}}
+<details class="task"{{if not .Entry.Started}} open{{end}}>
+<summary>Your private link</summary>
+<p>Save this link. It's the only way back to your bracket, and anyone who has it can change your picks.</p>
+<p><input class="form-control width-full" aria-label="Your private link" readonly value="{{route "pools.entry" "token" .Token}}"></p>
+</details>
+
+<nav class="round-nav" aria-label="Rounds">
+{{range .Entry.Rounds}}<a class="btn btn-sm" href="{{route "pools.entry" "token" $page.Token "round" .Round.Position}}"{{if eq .Round.Position $round.Round.Position}} aria-current="page"{{end}}>{{.Round.DisplayName}}{{if .Missing}} · {{.Missing}} left{{else}} · done{{end}}</a>
+{{end}}</nav>
+
+<h2>{{$round.Round.DisplayName}}</h2>
+<p class="quiet">{{$round.Points}} {{if eq $round.Points 1}}point{{else}}points{{end}} per correct pick.</p>
+<form method="POST" action="{{route "pools.picks" "token" .Token "round" $round.Round.Position}}">
+{{csrfField}}
+<div class="pick-grid">
+{{range $round.Matches}}
+{{$match := .}}
+<fieldset class="pick-match">
+<legend class="match-title">Match {{.Match.Position}}</legend>
+{{if .Ready}}
+{{range .Slots}}
+<label class="pick-option"><input type="radio" name="picks[{{$match.Match.ID}}]" value="{{.Entrant.ID}}"{{if .Picked}} checked{{end}}> <span class="slot-name">{{.Name}}</span></label>
+{{end}}
+{{else}}
+<p class="quiet">Waiting on your picks in the round before.</p>
+{{end}}
+</fieldset>
+{{end}}
+</div>
+<p><button class="btn btn-primary" type="submit">Save {{$round.Round.DisplayName}} picks</button></p>
+</form>
+{{end}}
